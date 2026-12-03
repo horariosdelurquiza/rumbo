@@ -1,0 +1,604 @@
+<title>Rumbo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* Rumbo, maqueta de una app para moverse por Buenos Aires.
+   Idea de diseño: una app de bolsillo con tarjetas claras; cada transporte tiene su color y su ícono;
+   el tren Urquiza usa horarios reales y el resto son datos de ejemplo. Misma letra (Archivo) que la app del tren. */
+:root{
+  --font:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
+  --desk:#dde3e8; --bg:#edf0f3; --card:#ffffff; --ink:#13222c; --muted:#586976; --line:#d7dee4;
+  --brand:#0f3a5c; --on-brand:#ffffff; --acc:#0f4c81; --signal:#f2b01e; --signal-ink:#3f2b00;
+  --ok:#0d6b3d; --ok-t:#dcf3e6; --warn:#7a4a00; --warn-t:#fbecc9; --bad:#a3271b; --bad-t:#fbe0dc;
+  --m-tren:#0b6f64; --t-tren:#dcf2ee; --m-subte:#1f56c4; --t-subte:#e0e9fb; --m-bus:#b83e16; --t-bus:#fbe5dc;
+  --m-avion:#4349b5; --t-avion:#e4e5fa; --m-barco:#0a6f89; --t-barco:#d9f0f6; --m-tur:#85500a; --t-tur:#fbebd0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --desk:#091016; --bg:#0e1a22; --card:#15252f; --ink:#e8eff4; --muted:#95a8b5; --line:#243846;
+    --brand:#1c4a75; --acc:#8cc3f4; --signal:#f2b01e; --signal-ink:#3f2b00;
+    --ok:#58d492; --ok-t:#12392a; --warn:#f0bd5a; --warn-t:#3a2c0e; --bad:#ff9b8f; --bad-t:#43201c;
+    --m-tren:#52d1c0; --t-tren:#12332f; --m-subte:#8fb3ff; --t-subte:#18274a; --m-bus:#ff9a77; --t-bus:#44221a;
+    --m-avion:#a9b1ff; --t-avion:#222654; --m-barco:#5fd0ea; --t-barco:#103642; --m-tur:#f0b25a; --t-tur:#40290b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --desk:#091016; --bg:#0e1a22; --card:#15252f; --ink:#e8eff4; --muted:#95a8b5; --line:#243846;
+  --brand:#1c4a75; --acc:#8cc3f4; --signal:#f2b01e; --signal-ink:#3f2b00;
+  --ok:#58d492; --ok-t:#12392a; --warn:#f0bd5a; --warn-t:#3a2c0e; --bad:#ff9b8f; --bad-t:#43201c;
+  --m-tren:#52d1c0; --t-tren:#12332f; --m-subte:#8fb3ff; --t-subte:#18274a; --m-bus:#ff9a77; --t-bus:#44221a;
+  --m-avion:#a9b1ff; --t-avion:#222654; --m-barco:#5fd0ea; --t-barco:#103642; --m-tur:#f0b25a; --t-tur:#40290b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.tab{font-variant-numeric:tabular-nums}
+
+.app{max-width:440px;margin:0 auto;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+@media (min-width:600px){
+  body{background:var(--desk)}
+  .app{margin-block:24px;background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:0 18px;min-height:min(880px,calc(100dvh - 48px))}
+}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 8px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.marca svg{width:36px;height:36px;flex:none}
+.marca b{font-size:26px;font-weight:800;font-stretch:84%;letter-spacing:-.02em}
+.chip-m{background:var(--signal);color:var(--signal-ink);font-weight:700;font-size:13px;padding:6px 11px;border-radius:999px;text-decoration:none}
+
+main{flex:1;display:flex;flex-direction:column;gap:18px;padding-bottom:20px;min-width:0}
+.screen{display:flex;flex-direction:column;gap:16px;min-width:0}
+.screen[hidden]{display:none}
+
+.aviso{background:var(--warn-t);color:var(--warn);border-radius:14px;padding:12px 14px;font-size:15px;display:grid;gap:8px}
+.aviso button{justify-self:start;border:1.5px solid currentColor;background:none;border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px}
+.hola{font-size:32px;font-weight:800;font-stretch:88%;letter-spacing:-.02em;padding-top:2px}
+.buscar{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
+.buscar svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.buscar input{flex:1;min-width:0;border:0;background:none;padding:14px 0;font-size:17px;outline:none}
+.buscar:focus-within{border-color:var(--acc)}
+.resultados{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.resultados a{display:flex;align-items:center;gap:12px;padding:11px 14px;text-decoration:none;color:var(--ink)}
+.resultados a + a{border-top:1px solid var(--line)}
+.resultados .vacio{padding:14px;color:var(--muted)}
+.resultados small{display:block;color:var(--muted);font-size:14px}
+
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--col);flex:none}
+.ic svg{width:24px;height:24px}
+.m-tren{--col:var(--m-tren);--tint:var(--t-tren)}
+.m-subte{--col:var(--m-subte);--tint:var(--t-subte)}
+.m-bus{--col:var(--m-bus);--tint:var(--t-bus)}
+.m-avion{--col:var(--m-avion);--tint:var(--t-avion)}
+.m-barco{--col:var(--m-barco);--tint:var(--t-barco)}
+.m-tur{--col:var(--m-tur);--tint:var(--t-tur)}
+
+.modos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modo{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);min-width:0}
+.modo .ic{width:46px;height:46px}
+.modo .ic svg{width:28px;height:28px}
+.modo b{font-size:19px;font-weight:700;font-stretch:90%}
+.modo small{color:var(--muted);font-size:14px;line-height:1.25}
+.real{display:inline-block;background:var(--ok-t);color:var(--ok);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.ej{display:inline-block;background:var(--line);color:var(--muted);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:20px;font-weight:700;font-stretch:90%}
+.lista{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lista > li{display:flex;align-items:center;gap:12px;padding:12px 14px;min-width:0}
+.lista > li + li{border-top:1px solid var(--line)}
+.lista .tx{flex:1;min-width:0}
+.lista .tx b{display:block;font-weight:700}
+.lista .tx small{display:block;color:var(--muted);font-size:14px;line-height:1.3}
+.lista .der{text-align:right;font-weight:700;white-space:nowrap}
+.lista .der small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+.estado{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.estado.ok{background:var(--ok-t);color:var(--ok)}
+.estado.warn{background:var(--warn-t);color:var(--warn)}
+.estado.bad{background:var(--bad-t);color:var(--bad)}
+
+.tur-card{background:var(--brand);color:var(--on-brand);border-radius:18px;padding:18px;display:grid;gap:10px;text-decoration:none}
+.tur-card h2{font-size:24px;font-weight:800;font-stretch:88%}
+.tur-card p{margin:0;opacity:.92}
+.tur-card .go{justify-self:start;background:var(--signal);color:var(--signal-ink);font-weight:800;border-radius:999px;padding:9px 16px}
+
+.pant{display:flex;align-items:center;gap:12px;padding-top:4px}
+.pant h1{font-size:30px;font-weight:800;font-stretch:88%;letter-spacing:-.02em}
+.volver{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);text-decoration:none;flex:none}
+.volver svg{width:20px;height:20px}
+.fichas{display:flex;flex-wrap:wrap;gap:8px}
+.ficha{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:600;font-size:15px}
+.ficha[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ficha[disabled]{opacity:.55;cursor:default}
+.ficha small{font-weight:500;font-size:12px;margin-left:4px}
+
+.viaje{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.viaje label{display:grid;gap:2px;font-size:14px;color:var(--muted);grid-column:1}
+.viaje select{width:100%;border:0;background:none;font-size:20px;font-weight:700;font-stretch:92%;padding:2px 0;color:var(--ink);text-overflow:ellipsis}
+.viaje .swap{grid-column:2;grid-row:1 / span 2;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);display:grid;place-items:center}
+.viaje .swap svg{width:20px;height:20px}
+
+.tablero{background:#eaa81c;color:#22292b;border-radius:20px;overflow:hidden}
+.tablero .ventanas{background:#22292b;color:#fff;margin:10px 10px 0;border-radius:12px;padding:10px 14px;font-weight:700;font-stretch:90%;font-size:17px}
+.tablero .cuerpo{padding:14px 18px 18px;display:grid;gap:6px}
+.tablero .cuenta{display:flex;align-items:baseline;gap:8px;font-stretch:70%;font-weight:800;line-height:.95}
+.tablero .num{font-size:88px;letter-spacing:-.03em}
+.tablero .u{font-size:26px;font-stretch:90%}
+.tablero dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 0}
+.tablero dt{font-size:14px;opacity:.8}
+.tablero dd{margin:0;font-size:22px;font-weight:800;font-stretch:90%}
+.nota{color:var(--muted);font-size:14px;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:12px;padding:13px 18px;font-weight:700;text-decoration:none;text-align:center}
+.btn.sec{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+
+.sub-b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;font-weight:800;font-size:20px;flex:none}
+
+.ruta{list-style:none;margin:0;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;position:relative}
+.ruta li{display:flex;align-items:center;gap:14px;padding:7px 0;position:relative}
+.ruta li::before{content:"";width:14px;height:14px;border-radius:50%;border:3px solid var(--m-bus);background:var(--card);flex:none;position:relative;z-index:1}
+.ruta li:not(:last-child)::after{content:"";position:absolute;left:6px;top:50%;height:100%;width:3px;background:var(--m-bus);opacity:.35}
+.ruta li.aca::before{background:var(--m-bus)}
+.ruta .bus{margin-left:auto;font-weight:700;color:var(--m-bus);display:inline-flex;gap:6px;align-items:center}
+.ruta .bus svg{width:22px;height:22px}
+
+.lugar{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lugar summary{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 14px;cursor:pointer}
+.lugar summary::-webkit-details-marker{display:none}
+.lugar summary .tx{flex:1;min-width:0}
+.lugar summary b{display:block;font-size:18px;font-weight:700;font-stretch:92%}
+.lugar summary small{color:var(--muted);font-size:14px}
+.lugar .cuerpo{padding:0 14px 14px;display:grid;gap:10px}
+.lugar .cuerpo p{margin:0}
+.como{display:grid;gap:8px}
+.como div{display:flex;align-items:center;gap:10px;font-size:15px}
+.como .ic{width:32px;height:32px;border-radius:9px}
+.como .ic svg{width:19px;height:19px}
+.star{border:1.5px solid var(--line);background:var(--card);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;flex:none;color:var(--muted)}
+.star svg{width:20px;height:20px}
+.star[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--signal-ink)}
+.star[aria-pressed="true"] svg{fill:currentColor}
+
+.idea h2{font-size:20px;font-weight:700;font-stretch:90%;margin-top:6px}
+.idea p,.idea li{margin:4px 0 0;max-width:62ch}
+.idea ul{padding-left:20px;margin:6px 0 0}
+.tarj{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+
+.nav{position:sticky;bottom:max(10px,env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:0 6px 22px rgba(10,25,40,.14);z-index:5;margin-top:auto}
+.nav a{display:grid;justify-items:center;gap:2px;padding:7px 4px;border-radius:14px;text-decoration:none;color:var(--muted);font-weight:600;font-size:13px}
+.nav a svg{width:23px;height:23px}
+.nav a[aria-current="page"]{background:var(--brand);color:var(--on-brand)}
+@media (prefers-reduced-motion:no-preference){.nav a{transition:background .15s}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <a class="marca" href="#inicio" aria-label="Rumbo, inicio">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0f3a5c"/><path d="M9 25c0-6 4-5 7-8s2-6 6-7" fill="none" stroke="#f2b01e" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="25" r="3" fill="#fff"/><circle cx="26" cy="10" r="3.2" fill="#f2b01e"/></svg>
+      <b>Rumbo</b>
+    </a>
+    <a class="chip-m" href="#idea">Maqueta</a>
+  </header>
+
+  <main>
+    <!-- INICIO -->
+    <section class="screen" data-screen="inicio">
+      <div class="aviso" id="aviso">
+        <span><strong>Esto es una maqueta.</strong> El tren Urquiza usa horarios reales. Lo demás son datos de ejemplo, para mostrar cómo se vería.</span>
+        <button type="button" id="avisoOk">Entendido</button>
+      </div>
+      <h1 class="hola">¿A dónde vamos hoy?</h1>
+      <label class="buscar">
+        <span data-ic="lupa"></span>
+        <input id="q" type="search" placeholder="Buscá un lugar o una línea" autocomplete="off" aria-label="Buscar">
+      </label>
+      <div class="resultados" id="resultados" hidden></div>
+
+      <div class="modos">
+        <a class="modo m-tren" href="#tren"><span class="ic" data-ic="tren"></span><span><b>Tren</b><span class="real">horarios reales</span></span><small>Urquiza, con cuenta regresiva</small></a>
+        <a class="modo m-subte" href="#subte"><span class="ic" data-ic="subte"></span><b>Subte</b><small>Las 6 líneas y su estado</small></a>
+        <a class="modo m-bus" href="#colectivo"><span class="ic" data-ic="bus"></span><b>Colectivo</b><small>Cuándo llega a tu parada</small></a>
+        <a class="modo m-avion" href="#vuelos"><span class="ic" data-ic="avion"></span><b>Avión</b><small>Salidas y llegadas</small></a>
+        <a class="modo m-barco" href="#barco"><span class="ic" data-ic="barco"></span><b>Barco</b><small>Paseos y cruces</small></a>
+        <a class="modo m-tur" href="#turismo"><span class="ic" data-ic="pin"></span><b>Turismo</b><small>Qué ver y cómo llegar</small></a>
+      </div>
+
+      <h2 class="sec-t">Mis viajes <span class="ej">ejemplo</span></h2>
+      <ul class="lista" id="misViajes"></ul>
+
+      <a class="tur-card" href="#turismo">
+        <h2>Qué ver y cómo llegar</h2>
+        <p>Elegís un lugar y la app te dice en qué subte, tren o colectivo ir.</p>
+        <span class="go">Ver puntos turísticos</span>
+      </a>
+    </section>
+
+    <!-- TREN -->
+    <section class="screen" data-screen="tren" hidden>
+      <div class="pant"><a class="volver" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>Tren</h1></div>
+      <div class="fichas" aria-label="Líneas">
+        <button class="ficha" type="button" aria-pressed="true">Urquiza</button>
+        <button class="ficha" type="button" disabled>Mitre<small>pronto</small></button>
+        <button class="ficha" type="button" disabled>Sarmiento<small>pronto</small></button>
+        <button class="ficha" type="button" disabled>Roca<small>pronto</small></button>
+        <button class="ficha" type="button" disabled>San Martín<small>pronto</small></button>
+      </div>
+      <div class="viaje">
+        <label>Desde<select id="tDesde" aria-label="Estación de salida"></select></label>
+        <button class="swap" id="tSwap" type="button" aria-label="Invertir el viaje" data-ic="swap"></button>
+        <label>Hasta<select id="tHasta" aria-label="Estación de llegada"></select></label>
+      </div>
+      <div id="tRes"></div>
+      <p class="nota">Horarios de invierno 2026 de Metrovías, del cuadro oficial. Esta app no es oficial y los horarios pueden variar unos minutos.</p>
+      <a class="btn sec" href="https://horariosdelurquiza.github.io/" target="_blank" rel="noopener">Abrir la app del tren completa</a>
+    </section>
+
+    <!-- SUBTE -->
+    <section class="screen" data-screen="subte" hidden>
+      <div class="pant"><a class="volver" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>Subte</h1><span class="ej">ejemplo</span></div>
+      <ul class="lista" id="subteLista"></ul>
+      <p class="nota">Datos de ejemplo. Con los datos abiertos de la Ciudad, acá se vería el estado real de cada línea.</p>
+    </section>
+
+    <!-- COLECTIVO -->
+    <section class="screen" data-screen="colectivo" hidden>
+      <div class="pant"><a class="volver" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>Colectivo</h1><span class="ej">ejemplo</span></div>
+      <div class="fichas" id="busLineas" aria-label="Líneas"></div>
+      <h2 class="sec-t">Paradas cerca</h2>
+      <ul class="lista" id="busParadas"></ul>
+      <h2 class="sec-t">Dónde está</h2>
+      <ul class="ruta" id="busRuta"></ul>
+      <p class="nota">Datos de ejemplo. La idea es mostrar el colectivo en el recorrido, como en una app de tiempo real.</p>
+    </section>
+
+    <!-- VUELOS -->
+    <section class="screen" data-screen="vuelos" hidden>
+      <div class="pant"><a class="volver" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>Avión</h1><span class="ej">ejemplo</span></div>
+      <div class="fichas" id="aeroFichas" aria-label="Aeropuerto"></div>
+      <div class="fichas" id="aeroTipo" aria-label="Salidas o llegadas"></div>
+      <ul class="lista" id="vuelosLista"></ul>
+      <p class="nota">Datos de ejemplo. Además del vuelo, acá aparecería cómo llegar al aeropuerto en transporte público.</p>
+    </section>
+
+    <!-- BARCO -->
+    <section class="screen" data-screen="barco" hidden>
+      <div class="pant"><a class="volver" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>Barco</h1><span class="ej">ejemplo</span></div>
+      <div id="barcoLista" style="display:grid;gap:12px"></div>
+      <p class="nota">Datos de ejemplo. Los paseos y cruces se cargarían con los horarios de cada empresa.</p>
+    </section>
+
+    <!-- TURISMO -->
+    <section class="screen" data-screen="turismo" hidden>
+      <div class="pant"><a class="volver" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>Turismo</h1></div>
+      <p class="nota" style="margin-top:-6px">Elegí un lugar y mirá en qué ir. Tocá la estrella para guardarlo.</p>
+      <div class="fichas" id="turFichas" aria-label="Tipo de lugar"></div>
+      <div id="turLista" style="display:grid;gap:12px"></div>
+    </section>
+
+    <!-- GUARDADOS -->
+    <section class="screen" data-screen="guardados" hidden>
+      <div class="pant"><h1>Guardados</h1></div>
+      <div id="guardadosLista" style="display:grid;gap:12px"></div>
+    </section>
+
+    <!-- LA IDEA -->
+    <section class="screen idea" data-screen="idea" hidden>
+      <div class="pant"><a class="volver" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>La idea</h1></div>
+      <div class="tarj">
+        <h2 style="margin-top:0">Una sola app para moverse</h2>
+        <p>Tren, subte, colectivo, avión y barco en el mismo lugar. El usuario elige cómo va y la app le dice cuándo sale y cómo llegar.</p>
+      </div>
+      <div class="tarj">
+        <h2 style="margin-top:0">Lo que sumaría</h2>
+        <p>Puntos turísticos con el transporte para llegar a cada uno. Sirve a quien viaja todos los días y a quien visita la ciudad.</p>
+      </div>
+      <div class="tarj">
+        <h2 style="margin-top:0">Cómo ganaría plata</h2>
+        <ul>
+          <li>La app es gratis para quien la usa.</li>
+          <li>Anuncios de comercios cerca de cada parada o estación.</li>
+          <li>Publicidad de la propia tienda de aplicaciones, cuando haya muchos usuarios.</li>
+        </ul>
+      </div>
+      <div class="tarj">
+        <h2 style="margin-top:0">En qué punto está</h2>
+        <ul>
+          <li>El tren Urquiza ya funciona con horarios reales.</li>
+          <li>Lo demás es una maqueta con datos de ejemplo.</li>
+          <li>Falta conseguir los datos de cada transporte y armar la app para las tiendas.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Secciones">
+    <a href="#inicio" data-tab="inicio"><span data-ic="casa"></span>Inicio</a>
+    <a href="#turismo" data-tab="turismo"><span data-ic="pin"></span>Turismo</a>
+    <a href="#guardados" data-tab="guardados"><span data-ic="estrella"></span>Guardados</a>
+  </nav>
+</div>
+
+<script>
+/* ===== íconos ===== */
+const SV = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + d + '</svg>';
+const IC = {
+  tren: SV('<rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14"/><circle cx="9" cy="14.5" r=".6"/><circle cx="15" cy="14.5" r=".6"/><path d="M8 21l2-3M16 21l-2-3"/>'),
+  subte: SV('<path d="M4 21V12a8 8 0 0 1 16 0v9"/><path d="M8.5 21v-6a3.5 3.5 0 0 1 7 0v6"/>'),
+  bus: SV('<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16"/><circle cx="8" cy="14.5" r=".6"/><circle cx="16" cy="14.5" r=".6"/><path d="M6.5 18v2.5M17.5 18v2.5"/>'),
+  avion: SV('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.2.4c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'),
+  barco: SV('<path d="M12 3v11"/><path d="M12 4l6 8h-6"/><path d="M3 16l2 4h14l2-4z"/>'),
+  pin: SV('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+  lupa: SV('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+  atras: SV('<path d="M15 5l-7 7 7 7"/>'),
+  swap: SV('<path d="M8 4v15M4 8l4-4 4 4M16 20V5M12 16l4 4 4-4"/>'),
+  casa: SV('<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>'),
+  estrella: SV('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/>')
+};
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function pintarIconos(raiz){ $$('[data-ic]', raiz).forEach(e => { if (!e.firstChild) e.innerHTML = IC[e.dataset.ic] || ''; }); }
+
+/*LOGICA-INICIO*/
+/* ===== tren Urquiza: horarios reales ===== */
+const RAW = __HORARIOS__;
+const ST = ["Federico Lacroze","José Artigas","Pedro N. Arata","Dr. Francisco Beiró","El Libertador","Antonio Devoto","Coronel Francisco Lynch","Fernández Moreno","Lourdes","Tropezón","José María Bosch","Martín Coronado","Pablo Podestá","Jorge Newbery","Rubén Darío","Ejército de los Andes","Juan B. de La Salle","Sargento Barrufaldi","Capitán Lozano","Teniente Agneta","Campo de Mayo","Sargento Cabral","General Lemos"];
+const fmtBA = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Argentina/Buenos_Aires', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'});
+function nowBA(ms){
+  const o = {};
+  fmtBA.formatToParts(ms === undefined ? new Date() : new Date(ms)).forEach(p => { o[p.type] = p.value; });
+  return {y:+o.year, m:+o.month, d:+o.day, min:(+o.hour % 24) * 60 + (+o.minute) + (+o.second) / 60};
+}
+function ymd(y, m, d){ const dt = new Date(Date.UTC(y, m - 1, d)); return {y:dt.getUTCFullYear(), m:dt.getUTCMonth() + 1, d:dt.getUTCDate(), wd:dt.getUTCDay()}; }
+function addDays(date, n){ return ymd(date.y, date.m, date.d + n); }
+function dkey(date){ return date.y + '-' + date.m + '-' + date.d; }
+const ferCache = {};
+function feriados(y){
+  if (ferCache[y]) return ferCache[y];
+  const s = {};
+  function add(m, d){ s[dkey(ymd(y, m, d))] = 1; }
+  [[1,1],[3,24],[4,2],[5,1],[5,25],[6,20],[7,9],[12,8],[12,25]].forEach(f => add(f[0], f[1]));
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+        h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451),
+        em = Math.floor((h + l - 7 * mm + 114) / 31), ed = ((h + l - 7 * mm + 114) % 31) + 1;
+  add(em, ed - 48); add(em, ed - 47); add(em, ed - 2);
+  [[8,17],[10,12],[11,20]].forEach(f => {
+    const x = ymd(y, f[0], f[1]); let off = 0;
+    if (x.wd === 2) off = -1; else if (x.wd === 3) off = -2; else if (x.wd === 4) off = 4; else if (x.wd === 5) off = 3;
+    add(f[0], f[1] + off);
+  });
+  const gx = ymd(y, 6, 17); add(6, 17 + (gx.wd === 3 ? -2 : gx.wd === 4 ? 4 : gx.wd === 5 ? 3 : 0));
+  ferCache[y] = s; return s;
+}
+function tipoDia(date){
+  if (feriados(date.y)[dkey(date)]) return 'feriado';
+  if (date.wd === 0) return 'domingo';
+  if (date.wd === 6) return 'sabado';
+  return 'habil';
+}
+function expandir(day, dir){
+  const noFer = ((RAW.flags.noFeriado || {})[day] || {})[dir] || [];
+  return RAW[day][dir].map((s, k) => {
+    const p = s.split('|'); let cur = +p[0]; const seq = [cur];
+    for (let i = 0; i < p[1].length; i++){ cur += +p[1][i]; seq.push(cur); }
+    return {t: dir === 'L' ? seq : seq.slice().reverse(), noFer: noFer.indexOf(k) >= 0};
+  });
+}
+const SCHED = {};
+['habil','sabado','domingo'].forEach(d => { SCHED[d] = {L:expandir(d, 'L'), C:expandir(d, 'C')}; });
+function trenesDe(tipo, dir){ return tipo === 'feriado' ? SCHED.domingo[dir].filter(x => !x.noFer) : SCHED[tipo][dir]; }
+/* Los próximos trenes entre dos estaciones (0 = Lacroze, 22 = Lemos). Incluye los de la madrugada del día anterior y los de mañana. */
+function proximos(desde, hasta, ahora, cuantos){
+  const dir = desde < hasta ? 'L' : 'C', out = [], hoy = ymd(ahora.y, ahora.m, ahora.d);
+  [-1, 0, 1].forEach(off => {
+    const tipo = tipoDia(addDays(hoy, off));
+    trenesDe(tipo, dir).forEach(tr => {
+      const dep = tr.t[desde] + off * 1440, arr = tr.t[hasta] + off * 1440;
+      if (dep >= ahora.min) out.push({dep:dep, arr:arr});
+    });
+  });
+  out.sort((a, b) => a.dep - b.dep);
+  return out.slice(0, cuantos);
+}
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function hhmm(m){ m = Math.round(m); m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+function enMin(diff){
+  if (diff < 1) return 'sale ahora';
+  const m = Math.floor(diff);
+  if (m < 60) return 'en ' + m + ' min';
+  const h = Math.floor(m / 60), r = m % 60;
+  return 'en ' + h + ' h' + (r ? ' ' + pad(r) : '');
+}
+/*LOGICA-FIN*/
+
+/* ===== datos de ejemplo ===== */
+const SUBTE = [
+  {l:'A', bg:'#1ab8e6', fg:'#06232d', de:'Plaza de Mayo', a:'San Pedrito', fr:4, st:'ok'},
+  {l:'B', bg:'#e0262d', fg:'#fff', de:'Leandro N. Alem', a:'Juan Manuel de Rosas', fr:5, st:'ok'},
+  {l:'C', bg:'#1f5fbd', fg:'#fff', de:'Constitución', a:'Retiro', fr:4, st:'ok'},
+  {l:'D', bg:'#1a9b52', fg:'#fff', de:'Catedral', a:'Congreso de Tucumán', fr:5, st:'warn'},
+  {l:'E', bg:'#6c3fa6', fg:'#fff', de:'Retiro', a:'Plaza de los Virreyes', fr:7, st:'ok'},
+  {l:'H', bg:'#f2c200', fg:'#2b2200', de:'Hospitales', a:'Facultad de Derecho', fr:8, st:'ok'}
+];
+const BUS = [
+  {n:'60', sentido:'Hacia el centro', paradas:[['Av. Cabildo y Juramento', [2, 9, 17]], ['Av. Santa Fe y Callao', [5, 12, 21]], ['Av. Corrientes y Medrano', [8, 16, 24]]], ruta:['Terminal de origen','Av. Cabildo y Juramento','Av. Santa Fe y Callao','Av. Corrientes y Medrano','Plaza del centro','Terminal de destino'], donde:2},
+  {n:'152', sentido:'Hacia el norte', paradas:[['Av. Libertador y Sucre', [3, 11, 19]], ['Av. Del Libertador y Cabildo', [6, 14, 22]]], ruta:['Terminal de origen','Av. Libertador y Sucre','Av. Del Libertador y Cabildo','Estación cercana','Terminal de destino'], donde:1},
+  {n:'29', sentido:'Hacia el sur', paradas:[['Av. Belgrano y Pasco', [4, 13, 20]], ['Av. Paseo Colón y Garay', [7, 15, 25]]], ruta:['Terminal de origen','Av. Belgrano y Pasco','Av. Paseo Colón y Garay','Barrio de destino','Terminal de destino'], donde:3}
+];
+const AEROS = {
+  'Aeroparque': {
+    Salidas: [['08:30','Bariloche','2204','A horario','ok'], ['09:10','Córdoba','1650','Embarcando','warn'], ['10:05','Mendoza','1792','Demorado','bad'], ['11:20','Salta','1455','A horario','ok']],
+    Llegadas: [['08:55','Mar del Plata','3310','Aterrizó','ok'], ['09:40','Tucumán','1388','A horario','ok'], ['10:25','Iguazú','2051','Demorado','bad']]
+  },
+  'Ezeiza': {
+    Salidas: [['09:45','Santiago de Chile','0901','A horario','ok'], ['11:10','São Paulo','0743','Embarcando','warn'], ['13:30','Madrid','0861','A horario','ok']],
+    Llegadas: [['08:20','Lima','0514','Aterrizó','ok'], ['10:15','Miami','0907','A horario','ok'], ['12:05','Montevideo','0402','Demorado','bad']]
+  }
+};
+const BARCOS = [
+  {id:'delta', n:'Paseo por el Delta', d:'Tigre', salidas:['10:30','12:30','15:00'], dur:'1 h 30 min', como:[['tren','Tren Mitre hasta Tigre']]},
+  {id:'colonia', n:'Buenos Aires a Colonia', d:'Puerto de Buenos Aires', salidas:['08:00','15:30'], dur:'1 h 15 min', como:[['subte','Subte B hasta Leandro N. Alem'], ['bus','Colectivos al puerto']]}
+];
+const LUGARES = [
+  {id:'obelisco', n:'Obelisco', b:'Microcentro', c:'Historia', d:'El símbolo de la ciudad, en plena avenida 9 de Julio.', m:[['subte','Subte B, Carlos Pellegrini'], ['subte','Subte C, Diagonal Norte'], ['subte','Subte D, 9 de Julio']]},
+  {id:'plaza-de-mayo', n:'Plaza de Mayo y Casa Rosada', b:'Monserrat', c:'Historia', d:'La plaza histórica, con la Casa Rosada y la Catedral.', m:[['subte','Subte A, Plaza de Mayo'], ['subte','Subte D, Catedral']]},
+  {id:'teatro-colon', n:'Teatro Colón', b:'San Nicolás', c:'Arte', d:'Un teatro de ópera que se visita con guía.', m:[['subte','Subte D, Tribunales'], ['bus','Varios colectivos por la 9 de Julio']]},
+  {id:'recoleta', n:'Cementerio de la Recoleta', b:'Recoleta', c:'Historia', d:'Mausoleos con esculturas, abierto a visitas.', m:[['bus','Varios colectivos por Av. Las Heras']]},
+  {id:'caminito', n:'Caminito', b:'La Boca', c:'Barrios', d:'Una calle museo con casas de colores.', m:[['bus','Varios colectivos hasta La Boca']]},
+  {id:'puerto-madero', n:'Puente de la Mujer', b:'Puerto Madero', c:'Paseos', d:'Un paseo a pie por la costanera, junto al río.', m:[['subte','Subte B, Leandro N. Alem'], ['bus','Varios colectivos']]},
+  {id:'planetario', n:'Planetario Galileo Galilei', b:'Palermo', c:'Paseos', d:'Un planetario en los bosques de Palermo.', m:[['subte','Subte D, Plaza Italia']]},
+  {id:'tigre', n:'Delta del Tigre', b:'Tigre', c:'Paseos', d:'Paseos en lancha entre las islas.', m:[['tren','Tren Mitre hasta Tigre'], ['barco','Paseos por el Delta']]}
+];
+const CLASE = {tren:'m-tren', subte:'m-subte', bus:'m-bus', avion:'m-avion', barco:'m-barco', pin:'m-tur'};
+
+/* ===== guardados (solo en este navegador) ===== */
+let guardados = [];
+try { guardados = JSON.parse(localStorage.getItem('rumbo.guardados') || '[]'); } catch (e) { guardados = []; }
+if (!Array.isArray(guardados)) guardados = [];
+function guardarLista(){ try { localStorage.setItem('rumbo.guardados', JSON.stringify(guardados)); } catch (e) {} }
+function alternar(id){
+  const i = guardados.indexOf(id);
+  if (i >= 0) guardados.splice(i, 1); else guardados.push(id);
+  guardarLista();
+  $$('.star[data-id="' + id + '"]').forEach(b => b.setAttribute('aria-pressed', guardados.indexOf(id) >= 0 ? 'true' : 'false'));
+  if (location.hash === '#guardados') pintarGuardados();
+}
+
+/* ===== pantallas ===== */
+function tarjetaLugar(l){
+  const on = guardados.indexOf(l.id) >= 0;
+  const como = l.m.map(x => '<div><span class="ic ' + CLASE[x[0]] + '">' + IC[x[0]] + '</span><span>' + x[1] + '</span></div>').join('');
+  return '<details class="lugar"><summary><span class="ic m-tur">' + IC.pin + '</span><span class="tx"><b>' + l.n + '</b><small>' + l.b + ', ' + l.c + '</small></span>' +
+    '<button class="star" type="button" data-id="' + l.id + '" aria-pressed="' + on + '" aria-label="Guardar ' + l.n + '">' + IC.estrella + '</button></summary>' +
+    '<div class="cuerpo"><p>' + l.d + '</p><div class="como"><b>Cómo llegar</b>' + como + '</div></div></details>';
+}
+function pintarTurismo(cat){
+  const cats = ['Todo'].concat(Array.from(new Set(LUGARES.map(l => l.c))));
+  const f = $('#turFichas');
+  f.innerHTML = cats.map(c => '<button class="ficha" type="button" data-c="' + c + '" aria-pressed="' + (c === cat) + '">' + c + '</button>').join('');
+  $('#turLista').innerHTML = LUGARES.filter(l => cat === 'Todo' || l.c === cat).map(tarjetaLugar).join('');
+}
+function pintarGuardados(){
+  const box = $('#guardadosLista');
+  const ls = LUGARES.filter(l => guardados.indexOf(l.id) >= 0);
+  box.innerHTML = ls.length ? ls.map(tarjetaLugar).join('') :
+    '<div class="tarj"><b>Todavía no guardaste nada.</b><p class="nota" style="margin-top:6px">En Turismo, tocá la estrella de un lugar y lo ves acá.</p></div>' +
+    '<a class="btn" href="#turismo">Ver puntos turísticos</a>';
+}
+function pintarSubte(){
+  const base = Math.floor(Date.now() / 60000);
+  $('#subteLista').innerHTML = SUBTE.map((s, i) => {
+    const prox = ((base + i * 3) % s.fr) + 1;
+    const est = s.st === 'ok' ? '<span class="estado ok">Normal</span>' : '<span class="estado warn">Con demoras</span>';
+    return '<li><span class="sub-b" style="background:' + s.bg + ';color:' + s.fg + '">' + s.l + '</span><span class="tx"><b>Línea ' + s.l + '</b><small>' + s.de + ' a ' + s.a + '</small></span><span class="der">' + prox + ' min<small>' + est + '</small></span></li>';
+  }).join('');
+}
+let busSel = 0;
+function pintarBus(){
+  $('#busLineas').innerHTML = BUS.map((b, i) => '<button class="ficha" type="button" data-i="' + i + '" aria-pressed="' + (i === busSel) + '">Línea ' + b.n + '</button>').join('');
+  const b = BUS[busSel];
+  $('#busParadas').innerHTML = b.paradas.map(p => '<li><span class="ic m-bus">' + IC.bus + '</span><span class="tx"><b>' + p[0] + '</b><small>' + b.sentido + '</small></span><span class="der">' + p[1][0] + ' min<small>y ' + p[1][1] + ', ' + p[1][2] + ' min</small></span></li>').join('');
+  $('#busRuta').innerHTML = b.ruta.map((r, i) => '<li' + (i === b.donde ? ' class="aca"' : '') + '><span>' + r + '</span>' + (i === b.donde ? '<span class="bus">' + IC.bus + 'Está acá</span>' : '') + '</li>').join('');
+}
+let aero = 'Aeroparque', aeroTipo = 'Salidas';
+function pintarVuelos(){
+  $('#aeroFichas').innerHTML = Object.keys(AEROS).map(a => '<button class="ficha" type="button" data-a="' + a + '" aria-pressed="' + (a === aero) + '">' + a + '</button>').join('');
+  $('#aeroTipo').innerHTML = ['Salidas', 'Llegadas'].map(t => '<button class="ficha" type="button" data-t="' + t + '" aria-pressed="' + (t === aeroTipo) + '">' + t + '</button>').join('');
+  $('#vuelosLista').innerHTML = AEROS[aero][aeroTipo].map(v => '<li><span class="ic m-avion">' + IC.avion + '</span><span class="tx"><b>' + v[1] + '</b><small>Vuelo ' + v[2] + '</small></span><span class="der tab">' + v[0] + '<small><span class="estado ' + v[4] + '">' + v[3] + '</span></small></span></li>').join('');
+}
+function pintarBarco(){
+  $('#barcoLista').innerHTML = BARCOS.map(b => {
+    const como = b.como.map(x => '<div><span class="ic ' + CLASE[x[0]] + '">' + IC[x[0]] + '</span><span>' + x[1] + '</span></div>').join('');
+    const sal = b.salidas.map(s => '<span class="ficha tab">' + s + '</span>').join('');
+    return '<div class="lugar"><div class="cuerpo" style="padding-top:14px"><div style="display:flex;gap:12px;align-items:center"><span class="ic m-barco">' + IC.barco + '</span><span><b style="font-size:18px">' + b.n + '</b><br><small style="color:var(--muted)">Sale de ' + b.d + ', dura ' + b.dur + '</small></span></div><div class="fichas">' + sal + '</div><div class="como"><b>Cómo llegar</b>' + como + '</div></div></div>';
+  }).join('');
+}
+function pintarMisViajes(){
+  const a = nowBA(), p = proximos(11, 0, a, 1)[0];
+  const tren = p ? '<li><span class="ic m-tren">' + IC.tren + '</span><span class="tx"><b>Tren Urquiza, Coronado a Lacroze</b><small>Sale ' + hhmm(p.dep) + (p.dep >= 1440 ? ' de mañana' : '') + '</small></span><span class="der">' + enMin(p.dep - a.min).replace('sale ahora', 'ahora') + '<small><span class="real" style="margin:0">real</span></small></span></li>' : '';
+  $('#misViajes').innerHTML = tren +
+    '<li><span class="ic m-subte">' + IC.subte + '</span><span class="tx"><b>Subte B, Carlos Pellegrini</b><small>Hacia Juan Manuel de Rosas</small></span><span class="der">3 min<small>ejemplo</small></span></li>' +
+    '<li><span class="ic m-bus">' + IC.bus + '</span><span class="tx"><b>Colectivo 60, Av. Santa Fe</b><small>Hacia el centro</small></span><span class="der">5 min<small>ejemplo</small></span></li>';
+}
+function pintarTren(){
+  const d = +$('#tDesde').value, h = +$('#tHasta').value, box = $('#tRes');
+  if (d === h){ box.innerHTML = '<div class="tarj">Elegí dos estaciones distintas.</div>'; return; }
+  const a = nowBA(), ps = proximos(d, h, a, 4);
+  if (!ps.length){ box.innerHTML = '<div class="tarj">No hay más trenes para este viaje.</div>'; return; }
+  const p = ps[0], term = d < h ? 'General Lemos' : 'Federico Lacroze', mm = Math.floor(p.dep - a.min);
+  const sig = ps.slice(1).map(x => '<li><span class="ic m-tren">' + IC.tren + '</span><span class="tx"><b class="tab">' + hhmm(x.dep) + (x.dep >= 1440 ? ' de mañana' : '') + '</b><small>Llega ' + hhmm(x.arr) + '</small></span><span class="der">' + enMin(x.dep - a.min) + '</span></li>').join('');
+  box.innerHTML = '<div class="tablero"><div class="ventanas">Tren a ' + term + '</div><div class="cuerpo"><div>De ' + ST[d] + ' sale en</div>' +
+    '<div class="cuenta tab"><span class="num">' + (p.dep - a.min < 1 ? '0' : mm) + '</span><span class="u">min</span></div>' +
+    '<dl class="tab"><div><dt>Sale</dt><dd>' + hhmm(p.dep) + '</dd></div><div><dt>Llega</dt><dd>' + hhmm(p.arr) + '</dd></div><div><dt>Viaje</dt><dd>' + Math.round(p.arr - p.dep) + ' min</dd></div></dl></div></div>' +
+    '<h2 class="sec-t" style="margin-top:6px">Después</h2><ul class="lista">' + sig + '</ul>';
+}
+function iniciarTren(){
+  const opts = ST.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('');
+  $('#tDesde').innerHTML = opts; $('#tHasta').innerHTML = opts;
+  $('#tDesde').value = 11; $('#tHasta').value = 0;
+  $('#tDesde').addEventListener('change', pintarTren);
+  $('#tHasta').addEventListener('change', pintarTren);
+  $('#tSwap').addEventListener('click', () => { const x = $('#tDesde').value; $('#tDesde').value = $('#tHasta').value; $('#tHasta').value = x; pintarTren(); });
+}
+
+/* ===== buscador ===== */
+const INDICE = [];
+ST.forEach(n => INDICE.push({t:n, s:'Estación del tren Urquiza', go:'tren', ic:'tren', k:'tren urquiza estacion ' + n}));
+SUBTE.forEach(s => INDICE.push({t:'Subte, línea ' + s.l, s:s.de + ' a ' + s.a, go:'subte', ic:'subte', k:'subte linea ' + s.l + ' ' + s.de + ' ' + s.a}));
+BUS.forEach(b => INDICE.push({t:'Colectivo ' + b.n, s:b.sentido, go:'colectivo', ic:'bus', k:'colectivo linea ' + b.n}));
+Object.keys(AEROS).forEach(a => INDICE.push({t:'Vuelos, ' + a, s:'Salidas y llegadas', go:'vuelos', ic:'avion', k:'avion vuelo aeropuerto ' + a}));
+BARCOS.forEach(b => INDICE.push({t:b.n, s:'Sale de ' + b.d, go:'barco', ic:'barco', k:'barco paseo ' + b.n + ' ' + b.d}));
+LUGARES.forEach(l => INDICE.push({t:l.n, s:l.b + ', turismo', go:'turismo', ic:'pin', k:'turismo lugar ' + l.n + ' ' + l.b + ' ' + l.c}));
+function buscar(q){
+  const box = $('#resultados'), n = norm(q.trim());
+  if (!n){ box.hidden = true; box.innerHTML = ''; return; }
+  const r = INDICE.filter(x => norm(x.k).indexOf(n) >= 0).slice(0, 7);
+  box.hidden = false;
+  if (!r.length){ box.innerHTML = '<div class="vacio"></div>'; box.firstChild.textContent = 'No encontramos «' + q.trim() + '». Probá con otra palabra.'; return; }
+  box.innerHTML = r.map(x => '<a href="#' + x.go + '"><span class="ic ' + CLASE[x.ic] + '">' + IC[x.ic] + '</span><span><b>' + x.t + '</b><small>' + x.s + '</small></span></a>').join('');
+}
+
+/* ===== rutas ===== */
+const PANTALLAS = ['inicio','tren','subte','colectivo','vuelos','barco','turismo','guardados','idea'];
+const PESTANA = {turismo:'turismo', guardados:'guardados'};
+let timer = null;
+function ir(){
+  let h = location.hash.slice(1);
+  if (PANTALLAS.indexOf(h) < 0) h = 'inicio';
+  $$('.screen').forEach(s => { s.hidden = s.dataset.screen !== h; });
+  $$('.nav a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === (PESTANA[h] || 'inicio') ? 'page' : 'false'));
+  clearInterval(timer);
+  if (h === 'inicio'){ pintarMisViajes(); timer = setInterval(pintarMisViajes, 15000); }
+  if (h === 'tren'){ pintarTren(); timer = setInterval(pintarTren, 15000); }
+  if (h === 'subte') pintarSubte();
+  if (h === 'colectivo') pintarBus();
+  if (h === 'vuelos') pintarVuelos();
+  if (h === 'barco') pintarBarco();
+  if (h === 'turismo') pintarTurismo('Todo');
+  if (h === 'guardados') pintarGuardados();
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener('click', e => {
+  const st = e.target.closest('.star');
+  if (st){ e.preventDefault(); e.stopPropagation(); alternar(st.dataset.id); return; }
+  const f = e.target.closest('.ficha');
+  if (!f || f.disabled) return;
+  if (f.dataset.c) pintarTurismo(f.dataset.c);
+  if (f.dataset.i !== undefined){ busSel = +f.dataset.i; pintarBus(); }
+  if (f.dataset.a){ aero = f.dataset.a; pintarVuelos(); }
+  if (f.dataset.t){ aeroTipo = f.dataset.t; pintarVuelos(); }
+});
+$('#q').addEventListener('input', e => buscar(e.target.value));
+$('#avisoOk').addEventListener('click', () => { $('#aviso').hidden = true; });
+pintarIconos();
+iniciarTren();
+addEventListener('hashchange', ir);
+ir();
+</script>

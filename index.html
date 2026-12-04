@@ -155,11 +155,15 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
 .linea small{display:block;color:var(--muted);font-size:14px}
 .linea .tx{flex:1;min-width:0}
 .linea .tx b,.linea .tx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.elegir{position:relative;background:var(--surface);border-radius:14px;padding:12px 14px;box-shadow:var(--sombra);cursor:pointer}
-.elegir select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-.cambiar{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--ink-2);flex:none}
-.cambiar svg{width:18px;height:18px}
-.elegir:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.elegir{background:var(--surface);border-radius:14px;padding:12px 14px;box-shadow:var(--sombra);text-decoration:none;color:var(--ink)}
+.cambiar{font-size:14px;font-weight:600;color:var(--ink-2);flex:none}
+.pregunta{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-top:-4px}
+.lst > li.ir{padding:0}
+.lst li.ir > a{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;flex:1;min-width:0;text-decoration:none;color:var(--ink)}
+.lst li.ir > a > svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.lst li.ir .tx small{white-space:normal}
+.lst li.ir > a > .badge{width:40px;min-width:40px;padding:0}
+.lst > li.ir + li.ir::before{left:66px}
 
 .viaje{display:grid;grid-template-columns:14px minmax(0,1fr) 40px;align-items:center;gap:0 12px;background:var(--surface);border-radius:14px;padding:6px 10px 6px 16px;box-shadow:var(--sombra)}
 .pts{display:grid;justify-items:center;align-self:stretch;grid-template-rows:auto 1fr auto;padding:22px 0}
@@ -268,13 +272,26 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
 
     <!-- TREN -->
     <section class="screen" data-screen="tren" hidden>
-      <div class="pant"><a class="atras" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>Tren</h1></div>
-      <label class="linea elegir">
+      <div class="pant"><a class="atras" id="lAtras" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1 id="lTit">Tren</h1></div>
+      <p class="pregunta" id="lPreg">¿Qué tren querés tomar?</p>
+      <div class="sec" id="lUltimo" hidden>
+        <div class="sec-t"><h2>Tu último viaje</h2></div>
+        <ul class="lst" id="lUltimoLst"></ul>
+      </div>
+      <div class="sec">
+        <div class="sec-t" id="lListaT"><h2>Líneas</h2></div>
+        <ul class="lst" id="lLista"></ul>
+      </div>
+    </section>
+
+    <!-- VIAJE EN TREN -->
+    <section class="screen" data-screen="viaje" hidden>
+      <div class="pant"><a class="atras" id="vAtras" href="#tren" aria-label="Volver a las líneas" data-ic="atras"></a><h1>Tren</h1></div>
+      <a class="linea elegir" href="#tren" aria-label="Cambiar de línea">
         <span class="badge" id="tSigla"></span>
         <span class="tx"><b id="tLineaNom"></b><small id="tRamalNom"></small></span>
-        <span class="cambiar">Cambiar<span data-ic="abajo"></span></span>
-        <select id="tLinea" aria-label="Línea y ramal"></select>
-      </label>
+        <span class="cambiar">Cambiar</span>
+      </a>
       <div class="viaje">
         <div class="pts" aria-hidden="true"><i class="o"></i><i class="ln"></i><i class="d"></i></div>
         <div class="campos">
@@ -391,7 +408,7 @@ const IC = {
   lupa: L('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
   atras: L('<path d="M15 5l-7 7 7 7"/>'),
   flecha: L('<path d="M5 12h14M13 6l6 6-6 6"/>'),
-  abajo: L('<path d="M6 9.5l6 6 6-6"/>'),
+  sig: L('<path d="M9.5 6l6 6-6 6"/>'),
   swap: L('<path d="M7 4v15M3.5 7.5 7 4l3.5 3.5M17 20V5M13.5 16.5 17 20l3.5-3.5"/>'),
   x: L('<path d="M6 6l12 12M18 6 6 18"/>'),
   ubic: L('<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/>'),
@@ -651,8 +668,11 @@ function pintarCerca(){
     '<li><span class="badge num c-bus">60</span><span class="tx"><b>Hacia el centro</b><small>Colectivo 60 en Av. Santa Fe y Callao</small></span><span class="min"><b>5</b><small>min</small></span></li>';
 }
 /* El viaje elegido en la pantalla de tren: ramal, desde y hasta. Se recuerda en el teléfono. */
-let viaje = {r:'urquiza', d:11, h:0};
-try { const g = JSON.parse(localStorage.getItem('rumbo.tren')); if (g && RAMAL[g.r]) viaje = g; } catch (e) {}
+let viaje = {r:'urquiza', d:11, h:0}, hayViaje = false;
+try {
+  const g = JSON.parse(localStorage.getItem('rumbo.tren'));
+  if (g && RAMAL[g.r] && g.d >= 0 && g.h >= 0 && g.d < RAMAL[g.r].est.length && g.h < RAMAL[g.r].est.length){ viaje = g; hayViaje = true; }
+} catch (e) {}
 function guardarViaje(){ try { localStorage.setItem('rumbo.tren', JSON.stringify(viaje)); } catch (e) {} }
 function badgeTren(r, chico){
   const s = SIGLA[r.linea] || 'T';
@@ -666,16 +686,61 @@ function principal(r){
   for (let i = r.est.length - 1; i > 0; i--) if (c[i] && c[i] >= k * 0.4) return i;
   return r.est.length - 1;
 }
+/* Elegir un ramal desde la lista o el buscador. Si es el mismo del último viaje y no viene una estación, se conservan las estaciones. */
 function elegirRamal(id, desde){
   const r = RAMAL[id]; if (!r) return;
+  if (desde === undefined && hayViaje && viaje.r === id) return;
   const d = desde === undefined ? 0 : desde;
   viaje = {r:id, d:d, h:d === 0 ? principal(r) : 0};
+  hayViaje = true;
   guardarViaje();
-  armarTren();
+}
+/* Las líneas, cada una con sus ramales. El link de una línea con varios ramales es #tren/<nombre>. */
+const LINEAS = [];
+RAMALES.forEach(r => {
+  let g = LINEAS.find(x => x.l === r.linea);
+  if (!g){ g = {l:r.linea, slug:norm(r.linea).replace(/[^a-z]/g, ''), rs:[]}; LINEAS.push(g); }
+  g.rs.push(r);
+});
+function nomLinea(l){ return l === 'Tren de la Costa' ? l : 'Línea ' + l; }
+function cuando(dep, a){
+  const d = dep - a.min;
+  if (d < 1) return 'sale ahora';
+  if (d < 60) return 'sale en ' + Math.floor(d) + ' min';
+  return (dep >= 1440 ? 'sale mañana a las ' : 'sale a las ') + hhmm(dep);
+}
+function fila(href, dato, badge, titulo, texto){
+  return '<li class="ir"><a href="' + href + '"' + (dato ? ' data-r="' + dato + '"' : '') + '>' + badge +
+    '<span class="tx"><b>' + titulo + '</b><small>' + texto + '</small></span>' + IC.sig + '</a></li>';
+}
+function pintarLineas(sub){
+  const g = sub ? LINEAS.find(x => x.slug === sub) : null, a = nowBA();
+  $('#lAtras').href = g ? '#tren' : '#inicio';
+  $('#lAtras').setAttribute('aria-label', g ? 'Volver a las líneas' : 'Volver');
+  $('#lTit').textContent = g ? nomLinea(g.l) : 'Tren';
+  $('#lPreg').textContent = g ? '¿Qué ramal querés tomar?' : '¿Qué tren querés tomar?';
+  const ult = !g && hayViaje;
+  $('#lUltimo').hidden = !ult;
+  $('#lListaT').hidden = !ult;
+  if (ult){
+    const r = RAMAL[viaje.r], p = viaje.d !== viaje.h ? proximos(r, viaje.d, viaje.h, a, 1)[0] : null;
+    $('#lUltimoLst').innerHTML = fila('#viaje', '', badgeTren(r), r.est[viaje.d] + ' a ' + r.est[viaje.h], nomLinea(r.linea) + (p ? ', ' + cuando(p.dep, a) : ''));
+  }
+  if (g){
+    $('#lLista').innerHTML = g.rs.map(r => {
+      const p = proximos(r, 0, principal(r), a, 1)[0];
+      return fila('#viaje', r.id, badgeTren(r), r.nombre, p ? 'Desde ' + r.est[0] + ', ' + cuando(p.dep, a) : 'Hoy no hay más trenes');
+    }).join('');
+  } else {
+    $('#lLista').innerHTML = LINEAS.map(x => {
+      if (x.rs.length === 1) return fila('#viaje', x.rs[0].id, badgeTren(x.rs[0]), nomLinea(x.l), x.rs[0].nombre);
+      const ds = x.rs.map(r => r.corto.replace(/^.* (y|a) /, ''));
+      return fila('#tren/' + x.slug, '', badgeTren(x.rs[0]), nomLinea(x.l), x.rs.length + ' ramales: ' + ds.slice(0, -1).join(', ') + ' y ' + ds[ds.length - 1]);
+    }).join('');
+  }
 }
 function armarTren(){
   const r = RAMAL[viaje.r], s = SIGLA[r.linea] || 'T', b = $('#tSigla');
-  $('#tLinea').value = r.id;
   b.className = 'badge' + (s.length > 1 ? ' num' : '') + ' ' + (r.id === 'urquiza' ? 'c-urq' : 'c-tren');
   b.textContent = s;
   $('#tLineaNom').textContent = r.linea === 'Tren de la Costa' ? 'Tren de la Costa' : 'Línea ' + r.linea;
@@ -702,26 +767,16 @@ function pintarTren(){
     (sig ? '<div class="sec"><div class="sec-t"><h2>Después</h2></div><ul class="lst">' + sig + '</ul></div>' : '');
 }
 function iniciarTren(){
-  const grupos = [];
-  RAMALES.forEach(r => {
-    let g = grupos.find(x => x.l === r.linea);
-    if (!g){ g = {l:r.linea, rs:[]}; grupos.push(g); }
-    g.rs.push(r);
-  });
-  $('#tLinea').innerHTML = grupos.map(g => '<optgroup label="' + (g.l === 'Tren de la Costa' ? g.l : 'Línea ' + g.l) + '">' +
-    g.rs.map(r => '<option value="' + r.id + '">' + r.nombre + '</option>').join('') + '</optgroup>').join('');
-  $('#tLinea').addEventListener('change', e => elegirRamal(e.target.value));
   $('#tDesde').addEventListener('change', e => { viaje.d = +e.target.value; guardarViaje(); pintarTren(); });
   $('#tHasta').addEventListener('change', e => { viaje.h = +e.target.value; guardarViaje(); pintarTren(); });
   $('#tSwap').addEventListener('click', () => { const x = viaje.d; viaje.d = viaje.h; viaje.h = x; guardarViaje(); armarTren(); });
-  armarTren();
 }
 
 /* ===== buscador ===== */
 const INDICE = [];
 RAMALES.forEach(r => r.est.forEach((n, i) => {
   const l = r.linea === 'Tren de la Costa' ? 'Tren de la Costa' : 'Tren ' + r.linea;
-  INDICE.push({t:n, s:l + ', ' + r.nombre, go:'tren', r:r.id, e:i, d:badgeTren(r), k:'tren estacion ' + r.linea + ' ' + n});
+  INDICE.push({t:n, s:l + ', ' + r.nombre, go:'viaje', r:r.id, e:i, d:badgeTren(r), k:'tren estacion ' + r.linea + ' ' + n});
 }));
 SUBTE.forEach(s => INDICE.push({t:'Subte, línea ' + s.l, s:s.de + ' a ' + s.a, go:'subte', d:dist('subte', s.l), k:'subte linea ' + s.l + ' ' + s.de + ' ' + s.a}));
 BUS.forEach(b => INDICE.push({t:'Colectivo ' + b.n, s:b.sentido, go:'colectivo', d:'<span class="badge num c-bus">' + b.n + '</span>', k:'colectivo linea ' + b.n}));
@@ -738,17 +793,21 @@ function buscar(q){
 }
 
 /* ===== rutas ===== */
-const PANTALLAS = ['inicio','tren','subte','colectivo','vuelos','barco','turismo','guardados','idea'];
+const PANTALLAS = ['inicio','tren','viaje','subte','colectivo','vuelos','barco','turismo','guardados','idea'];
 const PESTANA = {turismo:'turismo', guardados:'guardados'};
 let timer = null;
 function ir(){
-  let h = location.hash.slice(1);
+  const partes = location.hash.slice(1).split('/');
+  let h = partes[0];
   if (PANTALLAS.indexOf(h) < 0) h = 'inicio';
+  /* sin un viaje elegido, primero hay que elegir el tren */
+  if (h === 'viaje' && !hayViaje){ h = 'tren'; partes.length = 1; history.replaceState(null, '', '#tren'); }
   $$('.screen').forEach(s => { s.hidden = s.dataset.screen !== h; });
   $$('.tabbar a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === (PESTANA[h] || 'inicio') ? 'page' : 'false'));
   clearInterval(timer);
   if (h === 'inicio'){ pintarCerca(); pintarRecorrer(); timer = setInterval(pintarCerca, 15000); }
-  if (h === 'tren'){ pintarTren(); timer = setInterval(pintarTren, 15000); }
+  if (h === 'tren'){ pintarLineas(partes[1]); timer = setInterval(() => pintarLineas(partes[1]), 30000); }
+  if (h === 'viaje'){ armarTren(); timer = setInterval(pintarTren, 15000); }
   if (h === 'subte') pintarSubte();
   if (h === 'colectivo') pintarBus();
   if (h === 'vuelos') pintarVuelos();
@@ -762,7 +821,7 @@ document.addEventListener('click', e => {
   const st = e.target.closest('.estrella');
   if (st){ e.preventDefault(); e.stopPropagation(); alternar(st.dataset.id); return; }
   const est = e.target.closest('a[data-r]');
-  if (est){ elegirRamal(est.dataset.r, +est.dataset.e); return; }
+  if (est){ elegirRamal(est.dataset.r, est.dataset.e === undefined ? undefined : +est.dataset.e); return; }
   const f = e.target.closest('.seg button');
   if (!f) return;
   if (f.dataset.c) pintarTurismo(f.dataset.c);

@@ -6,12 +6,17 @@ Pega los horarios del tren Urquiza (horarios-urquiza.json) y de las demás líne
 fuente.html, le pone la cabecera de una página común y escribe index.html en la carpeta de arriba.
 No hay que editar index.html a mano: se cambia fuente.html y se vuelve a armar.
 """
-import json, os
+import json, os, re
 aca = os.path.dirname(os.path.abspath(__file__))
 datos = json.load(open(os.path.join(aca, 'horarios-urquiza.json'), encoding='utf-8'))
 src = open(os.path.join(aca, 'fuente.html'), encoding='utf-8').read()
 trenes = json.load(open(os.path.join(aca, 'horarios-trenes.json'), encoding='utf-8'))
-assert '__HORARIOS__' in src and '__TRENES__' in src
+# La huella de la contraseña de entrada (ver herramientas/codigo_acceso.py). Sin acceso.json, la página queda abierta.
+ruta_acceso = os.path.join(aca, 'acceso.json')
+acceso = json.load(open(ruta_acceso, encoding='utf-8')).get('hash', '') if os.path.exists(ruta_acceso) else ''
+assert re.fullmatch(r'[0-9a-z]*', acceso), 'acceso.json: la huella tiene que ser solo letras minúsculas y números'
+assert '__HORARIOS__' in src and '__TRENES__' in src and '__ACCESO__' in src
+src = src.replace('__ACCESO__', acceso)
 src = src.replace('__HORARIOS__', json.dumps(datos, separators=(',', ':')))
 src = src.replace('__TRENES__', json.dumps(trenes, ensure_ascii=False, separators=(',', ':')))
 src = src.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')

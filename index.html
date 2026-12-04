@@ -18,6 +18,43 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<script>
+/* Contraseña de entrada. Es un cartel, no una cerradura: la comprobación se hace en el navegador.
+   La huella sale de fuente/acceso.json (se arma con fuente/herramientas/codigo_acceso.py). Vacía, la página queda abierta.
+   Mientras está cerrada, la app no arranca. Con la contraseña bien puesta, se guarda en el teléfono y no se vuelve a pedir. */
+(function(){
+var H = 'e2e11b6hje', K = 'rumbo.acceso';
+if (!H) return;
+function huella(t){
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57, i, c;
+  for (i = 0; i < t.length; i++){ c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+function sabe(){
+  try { if (localStorage.getItem(K) === H) return true; } catch(e){}
+  try { if (sessionStorage.getItem(K) === H) return true; } catch(e){}
+  return window.name === K + ':' + H;
+}
+if (sabe()) return;
+document.documentElement.classList.add('cerrada');
+document.addEventListener('DOMContentLoaded', function(){
+  var f = document.getElementById('puertaForm'), inp = document.getElementById('puertaCod'), err = document.getElementById('puertaErr');
+  if (!f) return;
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (huella('rumbo:' + inp.value.replace(/\s+/g, '')) !== H){ err.hidden = false; inp.select(); return; }
+    try { localStorage.setItem(K, H); } catch(x){}
+    try { sessionStorage.setItem(K, H); } catch(x){}
+    if (!sabe()) window.name = K + ':' + H;
+    location.reload();
+  });
+  inp.addEventListener('input', function(){ err.hidden = true; });
+  inp.focus();
+});
+})();
+</script>
 <style>
 /* Rumbo, maqueta de una app para moverse por Buenos Aires.
    Idea de diseño: como una app de transporte real. Fondo neutro, superficies blancas, texto casi negro.
@@ -220,6 +257,18 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
 .idea p,.idea li{color:var(--ink-2);max-width:60ch}
 .idea ul{margin:0;padding-left:18px;display:grid;gap:4px}
 
+/* contraseña de entrada: solo se ve si la página está cerrada */
+#puerta{display:none}
+html.cerrada .app{display:none!important}
+html.cerrada #puerta{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:24px 16px}
+.puerta-in{width:100%;max-width:360px;background:var(--surface);border-radius:20px;box-shadow:var(--sombra);padding:28px 20px 20px;display:grid;gap:12px;text-align:center}
+.puerta-in svg{width:52px;height:52px;margin:0 auto}
+.puerta-in h1{font-size:30px;font-weight:700;letter-spacing:-.04em;margin-top:-2px}
+.puerta-in p{color:var(--ink-2);font-size:15px;line-height:1.4}
+.puerta-in input{width:100%;margin-top:4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:24px;font-weight:600;text-align:center;letter-spacing:.3em}
+.puerta-in .puerta-err{color:var(--bad);font-weight:500}
+.puerta-in button{padding:14px;border:0;border-radius:12px;background:var(--ink);color:var(--surface);font-size:17px;font-weight:600}
+
 /* barra de abajo */
 .tabbar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);
   padding-top:6px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
@@ -231,6 +280,17 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
 </style>
 </head>
 <body>
+<div id="puerta">
+  <form class="puerta-in" id="puertaForm" autocomplete="off" novalidate>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect class="mk-bg" width="32" height="32" rx="8"/><g transform="rotate(45 16 16)"><path class="mk-a" d="M16 5.5l4 10.5h-8z"/><path class="mk-b" d="M12 16h8l-4 10.5z"/></g></svg>
+    <h1>rumbo</h1>
+    <p>Es una versión de prueba privada. Ingresá la contraseña para entrar.</p>
+    <input id="puertaCod" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="20" aria-label="Contraseña" aria-describedby="puertaErr">
+    <p class="puerta-err" id="puertaErr" role="alert" hidden>Esa contraseña no es la correcta. Probá de nuevo.</p>
+    <button type="submit">Entrar</button>
+  </form>
+</div>
+
 <div class="app">
   <header class="top gut">
     <a class="marca" href="#inicio" aria-label="Rumbo, inicio">
@@ -903,10 +963,13 @@ document.addEventListener('click', e => {
 $('#q').addEventListener('input', e => buscar(e.target.value));
 $('#avisoOk').addEventListener('click', () => { $('#aviso').hidden = true; });
 pintarIconos();
-iniciarTren();
-iniciarClima();
-addEventListener('hashchange', ir);
-ir();
+/* con la contraseña pendiente (ver el script del principio), la app no arranca */
+if (!document.documentElement.classList.contains('cerrada')){
+  iniciarTren();
+  iniciarClima();
+  addEventListener('hashchange', ir);
+  ir();
+}
 </script>
 
 </body>

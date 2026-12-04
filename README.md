@@ -6,3 +6,4 @@ Maqueta de una app para moverse por Buenos Aires: tren, subte, colectivo, avión
 - Para actualizar los horarios de tren: bajar los PDF de cada ramal (los links están en `fuente/herramientas/leer_trenes.py`), correr `python -I fuente/herramientas/leer_trenes.py CARPETA_DE_LOS_PDF` y volver a armar.
 - No es una app oficial.
 - La página se arma desde `fuente/`: `python fuente/armar.py` escribe `index.html`.
+- Tiene una contraseña de entrada. En `fuente/acceso.json` se guarda solo su huella, nunca la contraseña (este repositorio es público). Para cambiarla: `python fuente/herramientas/codigo_acceso.py NUEVA` y volver a armar. Para sacarla: borrar `fuente/acceso.json` y volver a armar. Es un cartel, no una cerradura: la comprobación se hace en el navegador, así que alguien que sepa mirar el código de la página la puede saltear.

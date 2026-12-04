@@ -14,12 +14,17 @@ src = src.replace('__HORARIOS__', json.dumps(datos, separators=(',', ':')))
 src = src.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 i = src.index('</style>') + len('</style>')
 cabecera, cuerpo = src[:i], src[i:]
+# La marca (la aguja de la brújula) como ícono de la pestaña.
+ICONO = ("%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0e12'/%3E"
+         "%3Cg transform='rotate(45 16 16)'%3E%3Cpath d='M16 5.5l4 10.5h-8z' fill='%23ff5224'/%3E%3Cpath d='M12 16h8l-4 10.5z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E")
 DESC = 'Maqueta de una app para moverse por Buenos Aires: tren, subte, colectivo, avión, barco y turismo.'
 pagina = (
     '<!doctype html>\n<html lang="es-AR">\n<head>\n<meta charset="utf-8">\n'
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
     '<meta name="robots" content="noindex">\n'
-    '<meta name="theme-color" content="#0f3a5c">\n'
+    '<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">\n'
+    '<meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">\n'
+    '<link rel="icon" href="data:image/svg+xml,' + ICONO + '">\n'
     '<meta name="color-scheme" content="light dark">\n'
     '<meta name="description" content="' + DESC + '">\n'
     '<meta property="og:title" content="Rumbo">\n<meta property="og:description" content="' + DESC + '">\n'

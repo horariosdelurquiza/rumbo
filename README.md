@@ -2,6 +2,7 @@
 
 Maqueta de una app para moverse por Buenos Aires: tren, subte, colectivo, avión, barco y turismo.
 
-- El tren Urquiza usa horarios reales (cuadro de invierno 2026 de Metrovías). El resto son datos de ejemplo y están marcados.
+- Los trenes usan los horarios oficiales: Mitre, Sarmiento, Roca, San Martín, Belgrano Sur y Tren de la Costa (Trenes Argentinos), Belgrano Norte (Ferrovías) y Urquiza (cuadro de invierno 2026 de Metrovías). El resto son datos de ejemplo y están marcados.
+- Para actualizar los horarios de tren: bajar los PDF de cada ramal (los links están en `fuente/herramientas/leer_trenes.py`), correr `python -I fuente/herramientas/leer_trenes.py CARPETA_DE_LOS_PDF` y volver a armar.
 - No es una app oficial.
 - La página se arma desde `fuente/`: `python fuente/armar.py` escribe `index.html`.

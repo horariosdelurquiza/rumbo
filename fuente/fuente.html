@@ -138,6 +138,13 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
 .linea{display:flex;align-items:center;gap:12px}
 .linea b{display:block;font-weight:600}
 .linea small{display:block;color:var(--muted);font-size:14px}
+.linea .tx{flex:1;min-width:0}
+.linea .tx b,.linea .tx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.elegir{position:relative;background:var(--surface);border-radius:14px;padding:12px 14px;box-shadow:var(--sombra);cursor:pointer}
+.elegir select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.cambiar{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--ink-2);flex:none}
+.cambiar svg{width:18px;height:18px}
+.elegir:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 
 .viaje{display:grid;grid-template-columns:14px minmax(0,1fr) 40px;align-items:center;gap:0 12px;background:var(--surface);border-radius:14px;padding:6px 10px 6px 16px;box-shadow:var(--sombra)}
 .pts{display:grid;justify-items:center;align-self:stretch;grid-template-rows:auto 1fr auto;padding:22px 0}
@@ -213,7 +220,7 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
     <!-- INICIO -->
     <section class="screen" data-screen="inicio">
       <div class="aviso" id="aviso">
-        <p>Versión de prueba. Solo el tren Urquiza usa horarios reales, lo demás son ejemplos. <a href="#idea">Más información</a></p>
+        <p>Versión de prueba. Los trenes usan horarios oficiales, lo demás son ejemplos. <a href="#idea">Más información</a></p>
         <button class="cerrar" type="button" id="avisoOk" aria-label="Ocultar aviso" data-ic="x"></button>
       </div>
       <label class="buscar">
@@ -246,7 +253,12 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
     <!-- TREN -->
     <section class="screen" data-screen="tren" hidden>
       <div class="pant"><a class="atras" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>Tren</h1></div>
-      <div class="linea"><span class="badge c-urq">U</span><span><b>Línea Urquiza</b><small>Federico Lacroze a General Lemos</small></span></div>
+      <label class="linea elegir">
+        <span class="badge" id="tSigla"></span>
+        <span class="tx"><b id="tLineaNom"></b><small id="tRamalNom"></small></span>
+        <span class="cambiar">Cambiar<span data-ic="abajo"></span></span>
+        <select id="tLinea" aria-label="Línea y ramal"></select>
+      </label>
       <div class="viaje">
         <div class="pts" aria-hidden="true"><i class="o"></i><i class="ln"></i><i class="d"></i></div>
         <div class="campos">
@@ -256,8 +268,8 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
         <button class="swap" id="tSwap" type="button" aria-label="Invertir el viaje" data-ic="swap"></button>
       </div>
       <div id="tRes" style="display:grid;gap:20px"></div>
-      <p class="pie-nota">Horario de invierno 2026 del cuadro oficial de Metrovías. Puede variar unos minutos. Mitre, Sarmiento, Roca y San Martín se suman más adelante.</p>
-      <a class="link" href="https://horariosdelurquiza.github.io/" target="_blank" rel="noopener">Abrir la app del Urquiza <span data-ic="flecha"></span></a>
+      <p class="pie-nota" id="tNota"></p>
+      <a class="link" id="tFuente" href="#" target="_blank" rel="noopener"><span></span><span data-ic="flecha"></span></a>
     </section>
 
     <!-- SUBTE -->
@@ -328,7 +340,7 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
       <section>
         <h2>En qué punto está</h2>
         <ul>
-          <li>El tren Urquiza ya funciona con horarios reales.</li>
+          <li>Los trenes ya funcionan con los horarios oficiales: Mitre, Sarmiento, Roca, San Martín, Belgrano Norte, Belgrano Sur, Urquiza y Tren de la Costa.</li>
           <li>Lo demás es una maqueta con datos de ejemplo.</li>
           <li>Falta sumar los datos de cada transporte y armar la app para las tiendas.</li>
         </ul>
@@ -363,6 +375,7 @@ const IC = {
   lupa: L('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
   atras: L('<path d="M15 5l-7 7 7 7"/>'),
   flecha: L('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  abajo: L('<path d="M6 9.5l6 6 6-6"/>'),
   swap: L('<path d="M7 4v15M3.5 7.5 7 4l3.5 3.5M17 20V5M13.5 16.5 17 20l3.5-3.5"/>'),
   x: L('<path d="M6 6l12 12M18 6 6 18"/>'),
   ubic: L('<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/>'),
@@ -374,8 +387,9 @@ const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function pintarIconos(raiz){ $$('[data-ic]', raiz).forEach(e => { if (!e.firstChild) e.innerHTML = IC[e.dataset.ic] || ''; }); }
 
 /*LOGICA-INICIO*/
-/* ===== tren Urquiza: horarios reales ===== */
+/* ===== trenes: horarios oficiales ===== */
 const RAW = __HORARIOS__;
+const TRENES = __TRENES__;
 const ST = ["Federico Lacroze","José Artigas","Pedro N. Arata","Dr. Francisco Beiró","El Libertador","Antonio Devoto","Coronel Francisco Lynch","Fernández Moreno","Lourdes","Tropezón","José María Bosch","Martín Coronado","Pablo Podestá","Jorge Newbery","Rubén Darío","Ejército de los Andes","Juan B. de La Salle","Sargento Barrufaldi","Capitán Lozano","Teniente Agneta","Campo de Mayo","Sargento Cabral","General Lemos"];
 const fmtBA = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Argentina/Buenos_Aires', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'});
 function nowBA(ms){
@@ -410,28 +424,76 @@ function tipoDia(date){
   if (date.wd === 6) return 'sabado';
   return 'habil';
 }
-function expandir(day, dir){
-  const noFer = ((RAW.flags.noFeriado || {})[day] || {})[dir] || [];
-  return RAW[day][dir].map((s, k) => {
-    const p = s.split('|'); let cur = +p[0]; const seq = [cur];
-    for (let i = 0; i < p[1].length; i++){ cur += +p[1][i]; seq.push(cur); }
-    return {t: dir === 'L' ? seq : seq.slice().reverse(), noFer: noFer.indexOf(k) >= 0};
-  });
-}
-const SCHED = {};
-['habil','sabado','domingo'].forEach(d => { SCHED[d] = {L:expandir(d, 'L'), C:expandir(d, 'C')}; });
-function trenesDe(tipo, dir){ return tipo === 'feriado' ? SCHED.domingo[dir].filter(x => !x.noFer) : SCHED[tipo][dir]; }
-/* Los próximos trenes entre dos estaciones (0 = Lacroze, 22 = Lemos). Incluye los de la madrugada del día anterior y los de mañana. */
-function proximos(desde, hasta, ahora, cuantos){
-  const dir = desde < hasta ? 'L' : 'C', out = [], hoy = ymd(ahora.y, ahora.m, ahora.d);
-  [-1, 0, 1].forEach(off => {
-    const tipo = tipoDia(addDays(hoy, off));
-    trenesDe(tipo, dir).forEach(tr => {
-      const dep = tr.t[desde] + off * 1440, arr = tr.t[hasta] + off * 1440;
-      if (dep >= ahora.min) out.push({dep:dep, arr:arr});
+/* Cada ramal guarda sus trenes por día ("habil", "sabado", "domingo") y sentido ("i" hacia la última estación, "v" hacia la primera).
+   Un tren queda como t[estación] = minutos desde la medianoche; las estaciones donde no para quedan vacías. */
+function expUrquiza(){
+  const x = {};
+  ['habil','sabado','domingo'].forEach(dia => {
+    x[dia] = {};
+    [['L','i'], ['C','v']].forEach(par => {
+      const noFer = ((RAW.flags.noFeriado || {})[dia] || {})[par[0]] || [];
+      x[dia][par[1]] = RAW[dia][par[0]].map((s, k) => {
+        const p = s.split('|'); let cur = +p[0]; const seq = [cur];
+        for (let i = 0; i < p[1].length; i++){ cur += +p[1][i]; seq.push(cur); }
+        return {t: par[0] === 'L' ? seq : seq.slice().reverse(), noFer: noFer.indexOf(k) >= 0};
+      });
     });
   });
-  out.sort((a, b) => a.dep - b.dep);
+  return x;
+}
+/* "estación inicial|minuto|saltos": un carácter por estación siguiente, minutos en base 36 o "." si no para */
+function decod(z, s, n){
+  const p = z.split('|'), d = p[2], paso = s === 'i' ? 1 : -1, t = new Array(n);
+  let i = +p[0], cur = +p[1]; t[i] = cur;
+  for (let k = 0; k < d.length; k++){
+    i += paso;
+    const c = d[k];
+    if (c === '.') continue;
+    if (c === '('){ const e = d.indexOf(')', k); cur += +d.slice(k + 1, e); k = e; }
+    else cur += parseInt(c, 36);
+    t[i] = cur;
+  }
+  return {t: t};
+}
+const SIGLA = {'Mitre':'M', 'Sarmiento':'S', 'Roca':'R', 'San Martín':'SM', 'Belgrano Norte':'BN', 'Belgrano Sur':'BS', 'Urquiza':'U', 'Tren de la Costa':'TC'};
+const RAMALES = TRENES.slice();
+RAMALES.splice(RAMALES.findIndex(r => r.linea === 'Tren de la Costa'), 0,
+  {id:'urquiza', linea:'Urquiza', corto:'Lemos', nombre:'Federico Lacroze a General Lemos', vig:'2 de marzo de 2026', fuente:'Metrovías',
+   nota:'Horario de invierno 2026.', url:'https://horariosdelurquiza.github.io/', est:ST});
+const RAMAL = {};
+RAMALES.forEach(r => { RAMAL[r.id] = r; });
+function expandido(r){
+  if (!r.x){
+    if (r.id === 'urquiza') r.x = expUrquiza();
+    else {
+      r.x = {};
+      ['habil','sabado','domingo'].forEach(dia => {
+        let v = r.d[dia]; if (typeof v === 'string') v = r.d[v];
+        r.x[dia] = {i: v.i.map(z => decod(z, 'i', r.est.length)), v: v.v.map(z => decod(z, 'v', r.est.length))};
+      });
+    }
+  }
+  return r.x;
+}
+function trenesDe(r, tipo, s){ const x = expandido(r); return tipo === 'feriado' ? x.domingo[s].filter(t => !t.noFer) : x[tipo][s]; }
+/* Hasta dónde va un tren: la última estación donde para, en su sentido. */
+function destino(tr, s){
+  if (s === 'i'){ for (let i = tr.t.length - 1; i >= 0; i--) if (tr.t[i] !== undefined) return i; }
+  else { for (let i = 0; i < tr.t.length; i++) if (tr.t[i] !== undefined) return i; }
+  return -1;
+}
+/* Los próximos trenes de un ramal entre dos estaciones (índices de r.est). Incluye los de la madrugada del día anterior y los de mañana. */
+function proximos(r, desde, hasta, ahora, cuantos){
+  const s = desde < hasta ? 'i' : 'v', out = [], hoy = ymd(ahora.y, ahora.m, ahora.d);
+  [-1, 0, 1].forEach(off => {
+    const tipo = tipoDia(addDays(hoy, off));
+    trenesDe(r, tipo, s).forEach(tr => {
+      if (tr.t[desde] === undefined || tr.t[hasta] === undefined) return;
+      const dep = tr.t[desde] + off * 1440, arr = tr.t[hasta] + off * 1440;
+      if (dep >= ahora.min) out.push({dep:dep, arr:arr, fin:destino(tr, s)});
+    });
+  });
+  out.sort((a, b) => a.dep - b.dep || a.arr - b.arr);
   return out.slice(0, cuantos);
 }
 function pad(n){ return (n < 10 ? '0' : '') + n; }
@@ -562,7 +624,7 @@ function pintarBarco(){
   }).join('');
 }
 function pintarCerca(){
-  const a = nowBA(), p = proximos(11, 0, a, 1)[0];
+  const a = nowBA(), p = proximos(RAMAL.urquiza, 11, 0, a, 1)[0];
   let tren = '';
   if (p){
     const d = p.dep - a.min, n = d < 1 ? 'Ya' : (d < 60 ? Math.floor(d) : hhmm(p.dep));
@@ -572,31 +634,79 @@ function pintarCerca(){
     '<li>' + dist('subte', 'C') + '<span class="tx"><b>Constitución</b><small>Subte C desde Retiro</small></span><span class="min"><b>3</b><small>min</small></span></li>' +
     '<li><span class="badge num c-bus">60</span><span class="tx"><b>Hacia el centro</b><small>Colectivo 60 en Av. Santa Fe y Callao</small></span><span class="min"><b>5</b><small>min</small></span></li>';
 }
+/* El viaje elegido en la pantalla de tren: ramal, desde y hasta. Se recuerda en el teléfono. */
+let viaje = {r:'urquiza', d:11, h:0};
+try { const g = JSON.parse(localStorage.getItem('rumbo.tren')); if (g && RAMAL[g.r]) viaje = g; } catch (e) {}
+function guardarViaje(){ try { localStorage.setItem('rumbo.tren', JSON.stringify(viaje)); } catch (e) {} }
+function badgeTren(r, chico){
+  const s = SIGLA[r.linea] || 'T';
+  return '<span class="badge' + (chico ? ' chico' : '') + (s.length > 1 ? ' num' : '') + ' ' + (r.id === 'urquiza' ? 'c-urq' : 'c-tren') + '">' + s + '</span>';
+}
+/* La punta más lejana adonde llega una buena parte de los trenes en día hábil (en el San Martín, Pilar antes que Cabred). */
+function principal(r){
+  const c = {};
+  trenesDe(r, 'habil', 'i').forEach(t => { const f = destino(t, 'i'); c[f] = (c[f] || 0) + 1; });
+  const k = Math.max.apply(null, Object.values(c).concat([0]));
+  for (let i = r.est.length - 1; i > 0; i--) if (c[i] && c[i] >= k * 0.4) return i;
+  return r.est.length - 1;
+}
+function elegirRamal(id, desde){
+  const r = RAMAL[id]; if (!r) return;
+  const d = desde === undefined ? 0 : desde;
+  viaje = {r:id, d:d, h:d === 0 ? principal(r) : 0};
+  guardarViaje();
+  armarTren();
+}
+function armarTren(){
+  const r = RAMAL[viaje.r], s = SIGLA[r.linea] || 'T', b = $('#tSigla');
+  $('#tLinea').value = r.id;
+  b.className = 'badge' + (s.length > 1 ? ' num' : '') + ' ' + (r.id === 'urquiza' ? 'c-urq' : 'c-tren');
+  b.textContent = s;
+  $('#tLineaNom').textContent = r.linea === 'Tren de la Costa' ? 'Tren de la Costa' : 'Línea ' + r.linea;
+  $('#tRamalNom').textContent = r.nombre;
+  const opts = r.est.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('');
+  $('#tDesde').innerHTML = opts; $('#tHasta').innerHTML = opts;
+  $('#tDesde').value = viaje.d; $('#tHasta').value = viaje.h;
+  $('#tNota').textContent = 'Horario oficial de ' + r.fuente + ', vigente desde el ' + r.vig + '. ' + (r.nota ? r.nota + ' ' : '') + 'Puede variar unos minutos.';
+  $('#tFuente').href = r.url;
+  $('#tFuente').firstChild.textContent = r.id === 'urquiza' ? 'Abrir la app del Urquiza ' : 'Ver el horario oficial ';
+  pintarTren();
+}
 function pintarTren(){
-  const d = +$('#tDesde').value, h = +$('#tHasta').value, box = $('#tRes');
+  const r = RAMAL[viaje.r], d = viaje.d, h = viaje.h, box = $('#tRes');
   if (d === h){ box.innerHTML = '<p style="color:var(--ink-2)">Elegí dos estaciones distintas.</p>'; return; }
-  const a = nowBA(), ps = proximos(d, h, a, 4);
-  if (!ps.length){ box.innerHTML = '<p style="color:var(--ink-2)">No hay más trenes para este viaje.</p>'; return; }
-  const p = ps[0], term = d < h ? 'General Lemos' : 'Federico Lacroze', diff = p.dep - a.min;
+  const a = nowBA(), ps = proximos(r, d, h, a, 5);
+  if (!ps.length){ box.innerHTML = '<p style="color:var(--ink-2)">No hay trenes que paren en las dos estaciones hoy ni mañana.</p>'; return; }
+  const p = ps[0], diff = p.dep - a.min, punta = d < h ? r.est.length - 1 : 0;
   const grande = diff < 1 ? '<span class="n">Ahora</span>' : diff < 60 ? '<span class="n">' + Math.floor(diff) + '</span><span class="u">min</span>' : '<span class="n">' + hhmm(p.dep) + '</span>';
-  const sig = ps.slice(1).map(x => '<li><span class="hora">' + hhmm(x.dep) + '</span><span class="tx"><b>' + (x.dep >= 1440 ? 'Mañana, llega ' : 'Llega ') + hhmm(x.arr) + '</b><small>' + Math.round(x.arr - x.dep) + ' min de viaje</small></span><span class="min"><b style="font-size:17px">' + enMin(x.dep - a.min).replace('en ', '') + '</b></span></li>').join('');
-  box.innerHTML = '<div class="salida"><div class="sal-top"><span class="badge chico c-urq">U</span><span>Próximo tren a <b>' + term + '</b></span></div>' +
-    '<div class="sal-min">' + grande + '<small>Horario oficial</small></div>' +
+  const sig = ps.slice(1).map(x => '<li><span class="hora">' + hhmm(x.dep) + '</span><span class="tx"><b>' + (x.dep >= 1440 ? 'Mañana, llega ' : 'Llega ') + hhmm(x.arr) + '</b><small>' + Math.round(x.arr - x.dep) + ' min de viaje' + (x.fin !== punta ? ', va a ' + r.est[x.fin] : '') + '</small></span><span class="min"><b style="font-size:17px">' + enMin(x.dep - a.min).replace('en ', '') + '</b></span></li>').join('');
+  box.innerHTML = '<div class="salida"><div class="sal-top">' + badgeTren(r, true) + '<span>Próximo tren a <b>' + r.est[p.fin] + '</b></span></div>' +
+    '<div class="sal-min">' + grande + '<small>' + (p.dep >= 1440 ? 'Mañana' : 'Horario oficial') + '</small></div>' +
     '<div class="sal-datos"><div><small>Sale</small><b>' + hhmm(p.dep) + '</b></div><div><small>Llega</small><b>' + hhmm(p.arr) + '</b></div><div><small>Viaje</small><b>' + Math.round(p.arr - p.dep) + ' min</b></div></div></div>' +
-    '<div class="sec"><div class="sec-t"><h2>Después</h2></div><ul class="lst">' + sig + '</ul></div>';
+    (sig ? '<div class="sec"><div class="sec-t"><h2>Después</h2></div><ul class="lst">' + sig + '</ul></div>' : '');
 }
 function iniciarTren(){
-  const opts = ST.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('');
-  $('#tDesde').innerHTML = opts; $('#tHasta').innerHTML = opts;
-  $('#tDesde').value = 11; $('#tHasta').value = 0;
-  $('#tDesde').addEventListener('change', pintarTren);
-  $('#tHasta').addEventListener('change', pintarTren);
-  $('#tSwap').addEventListener('click', () => { const x = $('#tDesde').value; $('#tDesde').value = $('#tHasta').value; $('#tHasta').value = x; pintarTren(); });
+  const grupos = [];
+  RAMALES.forEach(r => {
+    let g = grupos.find(x => x.l === r.linea);
+    if (!g){ g = {l:r.linea, rs:[]}; grupos.push(g); }
+    g.rs.push(r);
+  });
+  $('#tLinea').innerHTML = grupos.map(g => '<optgroup label="' + (g.l === 'Tren de la Costa' ? g.l : 'Línea ' + g.l) + '">' +
+    g.rs.map(r => '<option value="' + r.id + '">' + r.nombre + '</option>').join('') + '</optgroup>').join('');
+  $('#tLinea').addEventListener('change', e => elegirRamal(e.target.value));
+  $('#tDesde').addEventListener('change', e => { viaje.d = +e.target.value; guardarViaje(); pintarTren(); });
+  $('#tHasta').addEventListener('change', e => { viaje.h = +e.target.value; guardarViaje(); pintarTren(); });
+  $('#tSwap').addEventListener('click', () => { const x = viaje.d; viaje.d = viaje.h; viaje.h = x; guardarViaje(); armarTren(); });
+  armarTren();
 }
 
 /* ===== buscador ===== */
 const INDICE = [];
-ST.forEach(n => INDICE.push({t:n, s:'Estación del tren Urquiza', go:'tren', d:'<span class="badge c-urq">U</span>', k:'tren urquiza estacion ' + n}));
+RAMALES.forEach(r => r.est.forEach((n, i) => {
+  const l = r.linea === 'Tren de la Costa' ? 'Tren de la Costa' : 'Tren ' + r.linea;
+  INDICE.push({t:n, s:l + ', ' + r.nombre, go:'tren', r:r.id, e:i, d:badgeTren(r), k:'tren estacion ' + r.linea + ' ' + n});
+}));
 SUBTE.forEach(s => INDICE.push({t:'Subte, línea ' + s.l, s:s.de + ' a ' + s.a, go:'subte', d:dist('subte', s.l), k:'subte linea ' + s.l + ' ' + s.de + ' ' + s.a}));
 BUS.forEach(b => INDICE.push({t:'Colectivo ' + b.n, s:b.sentido, go:'colectivo', d:'<span class="badge num c-bus">' + b.n + '</span>', k:'colectivo linea ' + b.n}));
 Object.keys(AEROS).forEach(a => INDICE.push({t:'Vuelos, ' + a, s:'Salidas y llegadas', go:'vuelos', d:dist('avion', ''), k:'avion vuelo aeropuerto ' + a}));
@@ -608,7 +718,7 @@ function buscar(q){
   const r = INDICE.filter(x => norm(x.k).indexOf(n) >= 0).slice(0, 6);
   box.hidden = false;
   if (!r.length){ box.innerHTML = '<div class="vacio"></div>'; box.firstChild.textContent = 'No encontramos «' + q.trim() + '». Probá con otra palabra.'; return; }
-  box.innerHTML = r.map(x => '<a href="#' + x.go + '">' + x.d + '<span><b>' + x.t + '</b><small>' + x.s + '</small></span></a>').join('');
+  box.innerHTML = r.map(x => '<a href="#' + x.go + '"' + (x.r ? ' data-r="' + x.r + '" data-e="' + x.e + '"' : '') + '>' + x.d + '<span><b>' + x.t + '</b><small>' + x.s + '</small></span></a>').join('');
 }
 
 /* ===== rutas ===== */
@@ -635,6 +745,8 @@ function ir(){
 document.addEventListener('click', e => {
   const st = e.target.closest('.estrella');
   if (st){ e.preventDefault(); e.stopPropagation(); alternar(st.dataset.id); return; }
+  const est = e.target.closest('a[data-r]');
+  if (est){ elegirRamal(est.dataset.r, +est.dataset.e); return; }
   const f = e.target.closest('.seg button');
   if (!f) return;
   if (f.dataset.c) pintarTurismo(f.dataset.c);

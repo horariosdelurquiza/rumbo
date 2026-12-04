@@ -1,16 +1,19 @@
 """Arma index.html (la página de Rumbo) desde esta carpeta.
 
 Uso:  python fuente/armar.py
-Pega los horarios reales del tren Urquiza (horarios-urquiza.json) dentro de fuente.html,
-le pone la cabecera de una página común y escribe index.html en la carpeta de arriba.
+Pega los horarios del tren Urquiza (horarios-urquiza.json) y de las demás líneas de tren
+(horarios-trenes.json, que arma herramientas/leer_trenes.py desde los PDF oficiales) dentro de
+fuente.html, le pone la cabecera de una página común y escribe index.html en la carpeta de arriba.
 No hay que editar index.html a mano: se cambia fuente.html y se vuelve a armar.
 """
 import json, os
 aca = os.path.dirname(os.path.abspath(__file__))
 datos = json.load(open(os.path.join(aca, 'horarios-urquiza.json'), encoding='utf-8'))
 src = open(os.path.join(aca, 'fuente.html'), encoding='utf-8').read()
-assert '__HORARIOS__' in src
+trenes = json.load(open(os.path.join(aca, 'horarios-trenes.json'), encoding='utf-8'))
+assert '__HORARIOS__' in src and '__TRENES__' in src
 src = src.replace('__HORARIOS__', json.dumps(datos, separators=(',', ':')))
+src = src.replace('__TRENES__', json.dumps(trenes, ensure_ascii=False, separators=(',', ':')))
 src = src.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 i = src.index('</style>') + len('</style>')
 cabecera, cuerpo = src[:i], src[i:]

@@ -1,14 +1,12 @@
 <title>Rumbo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
 /* Rumbo, maqueta de una app para moverse por Buenos Aires.
    Idea de diseño: una app de bolsillo con tarjetas claras; cada transporte tiene su color y su ícono;
-   el tren Urquiza usa horarios reales y el resto son datos de ejemplo. Misma letra (Archivo) que la app del tren. */
+   el tren Urquiza usa horarios reales y el resto son datos de ejemplo.
+   Letra: la del propio teléfono (San Francisco en iPhone, Roboto en Android, Segoe en Windows), como las apps nativas. */
 :root{
-  --font:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --desk:#dde3e8; --bg:#edf0f3; --card:#ffffff; --ink:#13222c; --muted:#586976; --line:#d7dee4;
   --brand:#0f3a5c; --on-brand:#ffffff; --acc:#0f4c81; --signal:#f2b01e; --signal-ink:#3f2b00;
   --ok:#0d6b3d; --ok-t:#dcf3e6; --warn:#7a4a00; --warn-t:#fbecc9; --bad:#a3271b; --bad-t:#fbe0dc;
@@ -36,7 +34,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  -webkit-text-size-adjust:100%}
+  -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--acc)}
@@ -52,8 +50,8 @@ h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 8px}
 .marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
 .marca svg{width:36px;height:36px;flex:none}
-.marca b{font-size:26px;font-weight:800;font-stretch:84%;letter-spacing:-.02em}
-.chip-m{background:var(--signal);color:var(--signal-ink);font-weight:700;font-size:13px;padding:6px 11px;border-radius:999px;text-decoration:none}
+.marca b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.chip-m{background:var(--signal);color:var(--signal-ink);font-weight:600;font-size:13px;padding:6px 11px;border-radius:999px;text-decoration:none}
 
 main{flex:1;display:flex;flex-direction:column;gap:18px;padding-bottom:20px;min-width:0}
 .screen{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -61,7 +59,7 @@ main{flex:1;display:flex;flex-direction:column;gap:18px;padding-bottom:20px;min-
 
 .aviso{background:var(--warn-t);color:var(--warn);border-radius:14px;padding:12px 14px;font-size:15px;display:grid;gap:8px}
 .aviso button{justify-self:start;border:1.5px solid currentColor;background:none;border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px}
-.hola{font-size:32px;font-weight:800;font-stretch:88%;letter-spacing:-.02em;padding-top:2px}
+.hola{font-size:28px;font-weight:700;letter-spacing:-.015em;padding-top:2px}
 .buscar{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
 .buscar svg{width:20px;height:20px;flex:none;color:var(--muted)}
 .buscar input{flex:1;min-width:0;border:0;background:none;padding:14px 0;font-size:17px;outline:none}
@@ -85,32 +83,32 @@ main{flex:1;display:flex;flex-direction:column;gap:18px;padding-bottom:20px;min-
 .modo{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);min-width:0}
 .modo .ic{width:46px;height:46px}
 .modo .ic svg{width:28px;height:28px}
-.modo b{font-size:19px;font-weight:700;font-stretch:90%}
+.modo b{font-size:17px;font-weight:600}
 .modo small{color:var(--muted);font-size:14px;line-height:1.25}
-.real{display:inline-block;background:var(--ok-t);color:var(--ok);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
-.ej{display:inline-block;background:var(--line);color:var(--muted);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.real{display:inline-block;background:var(--ok-t);color:var(--ok);font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.ej{display:inline-block;background:var(--line);color:var(--muted);font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
 
-.sec-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:20px;font-weight:700;font-stretch:90%}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .lista{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .lista > li{display:flex;align-items:center;gap:12px;padding:12px 14px;min-width:0}
 .lista > li + li{border-top:1px solid var(--line)}
 .lista .tx{flex:1;min-width:0}
-.lista .tx b{display:block;font-weight:700}
+.lista .tx b{display:block;font-weight:600}
 .lista .tx small{display:block;color:var(--muted);font-size:14px;line-height:1.3}
 .lista .der{text-align:right;font-weight:700;white-space:nowrap}
 .lista .der small{display:block;color:var(--muted);font-weight:500;font-size:13px}
-.estado{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.estado{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .estado.ok{background:var(--ok-t);color:var(--ok)}
 .estado.warn{background:var(--warn-t);color:var(--warn)}
 .estado.bad{background:var(--bad-t);color:var(--bad)}
 
 .tur-card{background:var(--brand);color:var(--on-brand);border-radius:18px;padding:18px;display:grid;gap:10px;text-decoration:none}
-.tur-card h2{font-size:24px;font-weight:800;font-stretch:88%}
+.tur-card h2{font-size:21px;font-weight:700;letter-spacing:-.01em}
 .tur-card p{margin:0;opacity:.92}
-.tur-card .go{justify-self:start;background:var(--signal);color:var(--signal-ink);font-weight:800;border-radius:999px;padding:9px 16px}
+.tur-card .go{justify-self:start;background:var(--signal);color:var(--signal-ink);font-weight:700;border-radius:999px;padding:9px 16px}
 
 .pant{display:flex;align-items:center;gap:12px;padding-top:4px}
-.pant h1{font-size:30px;font-weight:800;font-stretch:88%;letter-spacing:-.02em}
+.pant h1{font-size:26px;font-weight:700;letter-spacing:-.015em}
 .volver{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);text-decoration:none;flex:none}
 .volver svg{width:20px;height:20px}
 .fichas{display:flex;flex-wrap:wrap;gap:8px}
@@ -121,24 +119,24 @@ main{flex:1;display:flex;flex-direction:column;gap:18px;padding-bottom:20px;min-
 
 .viaje{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .viaje label{display:grid;gap:2px;font-size:14px;color:var(--muted);grid-column:1}
-.viaje select{width:100%;border:0;background:none;font-size:20px;font-weight:700;font-stretch:92%;padding:2px 0;color:var(--ink);text-overflow:ellipsis}
+.viaje select{width:100%;border:0;background:none;font-size:18px;font-weight:600;padding:2px 0;color:var(--ink);text-overflow:ellipsis}
 .viaje .swap{grid-column:2;grid-row:1 / span 2;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);display:grid;place-items:center}
 .viaje .swap svg{width:20px;height:20px}
 
 .tablero{background:#eaa81c;color:#22292b;border-radius:20px;overflow:hidden}
-.tablero .ventanas{background:#22292b;color:#fff;margin:10px 10px 0;border-radius:12px;padding:10px 14px;font-weight:700;font-stretch:90%;font-size:17px}
+.tablero .ventanas{background:#22292b;color:#fff;margin:10px 10px 0;border-radius:12px;padding:10px 14px;font-weight:600;font-size:16px}
 .tablero .cuerpo{padding:14px 18px 18px;display:grid;gap:6px}
-.tablero .cuenta{display:flex;align-items:baseline;gap:8px;font-stretch:70%;font-weight:800;line-height:.95}
-.tablero .num{font-size:88px;letter-spacing:-.03em}
-.tablero .u{font-size:26px;font-stretch:90%}
+.tablero .cuenta{display:flex;align-items:baseline;gap:8px;font-weight:700;line-height:.95}
+.tablero .num{font-size:72px;letter-spacing:-.04em}
+.tablero .u{font-size:22px;font-weight:600}
 .tablero dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 0}
 .tablero dt{font-size:14px;opacity:.8}
-.tablero dd{margin:0;font-size:22px;font-weight:800;font-stretch:90%}
+.tablero dd{margin:0;font-size:20px;font-weight:700}
 .nota{color:var(--muted);font-size:14px;margin:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:12px;padding:13px 18px;font-weight:700;text-decoration:none;text-align:center}
 .btn.sec{background:none;color:var(--ink);border:1.5px solid var(--ink)}
 
-.sub-b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;font-weight:800;font-size:20px;flex:none}
+.sub-b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;font-weight:700;font-size:20px;flex:none}
 
 .ruta{list-style:none;margin:0;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;position:relative}
 .ruta li{display:flex;align-items:center;gap:14px;padding:7px 0;position:relative}
@@ -152,7 +150,7 @@ main{flex:1;display:flex;flex-direction:column;gap:18px;padding-bottom:20px;min-
 .lugar summary{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 14px;cursor:pointer}
 .lugar summary::-webkit-details-marker{display:none}
 .lugar summary .tx{flex:1;min-width:0}
-.lugar summary b{display:block;font-size:18px;font-weight:700;font-stretch:92%}
+.lugar summary b{display:block;font-size:17px;font-weight:600}
 .lugar summary small{color:var(--muted);font-size:14px}
 .lugar .cuerpo{padding:0 14px 14px;display:grid;gap:10px}
 .lugar .cuerpo p{margin:0}
@@ -165,7 +163,7 @@ main{flex:1;display:flex;flex-direction:column;gap:18px;padding-bottom:20px;min-
 .star[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--signal-ink)}
 .star[aria-pressed="true"] svg{fill:currentColor}
 
-.idea h2{font-size:20px;font-weight:700;font-stretch:90%;margin-top:6px}
+.idea h2{font-size:18px;font-weight:700;margin-top:6px}
 .idea p,.idea li{margin:4px 0 0;max-width:62ch}
 .idea ul{padding-left:20px;margin:6px 0 0}
 .tarj{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
@@ -516,7 +514,7 @@ function pintarBarco(){
   $('#barcoLista').innerHTML = BARCOS.map(b => {
     const como = b.como.map(x => '<div><span class="ic ' + CLASE[x[0]] + '">' + IC[x[0]] + '</span><span>' + x[1] + '</span></div>').join('');
     const sal = b.salidas.map(s => '<span class="ficha tab">' + s + '</span>').join('');
-    return '<div class="lugar"><div class="cuerpo" style="padding-top:14px"><div style="display:flex;gap:12px;align-items:center"><span class="ic m-barco">' + IC.barco + '</span><span><b style="font-size:18px">' + b.n + '</b><br><small style="color:var(--muted)">Sale de ' + b.d + ', dura ' + b.dur + '</small></span></div><div class="fichas">' + sal + '</div><div class="como"><b>Cómo llegar</b>' + como + '</div></div></div>';
+    return '<div class="lugar"><div class="cuerpo" style="padding-top:14px"><div style="display:flex;gap:12px;align-items:center"><span class="ic m-barco">' + IC.barco + '</span><span><b style="font-size:17px;font-weight:600">' + b.n + '</b><br><small style="color:var(--muted)">Sale de ' + b.d + ', dura ' + b.dur + '</small></span></div><div class="fichas">' + sal + '</div><div class="como"><b>Cómo llegar</b>' + como + '</div></div></div>';
   }).join('');
 }
 function pintarMisViajes(){

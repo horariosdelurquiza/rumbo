@@ -26,6 +26,11 @@ cabecera, cuerpo = src[:i], src[i:]
 ICONO = ("%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0e12'/%3E"
          "%3Cg transform='rotate(45 16 16)'%3E%3Cpath d='M16 5.5l4 10.5h-8z' fill='%23ff5224'/%3E%3Cpath d='M12 16h8l-4 10.5z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E")
 DESC = 'Maqueta de una app para moverse por Buenos Aires: tren, subte, colectivo, avión, barco y turismo.'
+# Lo que se ve al mandar el link por WhatsApp o Facebook. La imagen (og.png, en la carpeta de arriba)
+# es una foto de imagen-link/armar.html a 1200 x 630.
+LINK_TITULO = 'Rumbo, una app para moverse por Buenos Aires'
+LINK_TEXTO = 'Ya tiene los horarios oficiales de todos los trenes y del subte. Colectivo, avión, barco y turismo, próximamente.'
+LINK_IMAGEN = 'https://horariosdelurquiza.github.io/rumbo/og.png'
 pagina = (
     '<!doctype html>\n<html lang="es-AR">\n<head>\n<meta charset="utf-8">\n'
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
@@ -35,8 +40,12 @@ pagina = (
     '<link rel="icon" href="data:image/svg+xml,' + ICONO + '">\n'
     '<meta name="color-scheme" content="light dark">\n'
     '<meta name="description" content="' + DESC + '">\n'
-    '<meta property="og:title" content="Rumbo">\n<meta property="og:description" content="' + DESC + '">\n'
+    '<meta property="og:title" content="' + LINK_TITULO + '">\n<meta property="og:description" content="' + LINK_TEXTO + '">\n'
     '<meta property="og:type" content="website">\n<meta property="og:locale" content="es_AR">\n'
+    '<meta property="og:image" content="' + LINK_IMAGEN + '">\n'
+    '<meta property="og:image:type" content="image/png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+    '<meta property="og:image:alt" content="Rumbo en el celular: el inicio y el próximo tren de Retiro a Tigre">\n'
+    '<meta name="twitter:card" content="summary_large_image">\n'
     '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>\n'
     + cabecera + '\n</head>\n<body>\n' + cuerpo.lstrip() + '\n</body>\n</html>\n')
 open(os.path.join(os.path.dirname(aca), 'index.html'), 'w', encoding='utf-8').write(pagina)

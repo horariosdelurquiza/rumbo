@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Imagen del link de Rumbo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:#0c0e12}
+body{position:relative;font-family:Geist,system-ui,sans-serif;color:#f1f3f5;letter-spacing:-.01em}
+.txt{position:absolute;left:72px;top:64px;width:500px}
+.marca{display:flex;align-items:center;gap:14px;font-size:40px;font-weight:650;letter-spacing:-.03em}
+.marca svg{width:52px;height:52px;display:block}
+h1{margin-top:52px;font-size:54px;line-height:1.04;font-weight:650;letter-spacing:-.03em;text-wrap:balance}
+p{margin-top:20px;font-size:24px;line-height:1.3;color:#c7ccd3;max-width:440px}
+.fila{display:flex;gap:7px;margin-top:30px}
+.fila + .fila{margin-top:10px}
+.b{height:32px;min-width:32px;padding:0 6px;border-radius:8px;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;background:#0f7a55;letter-spacing:0}
+.b.u{background:#007f79}
+.c{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff}
+.tel{position:absolute;padding:8px;background:#000;border-radius:46px;box-shadow:0 0 0 1px #2c313a,0 30px 70px rgba(0,0,0,.55)}
+.tel img{display:block;border-radius:38px}
+.atras{left:604px;top:112px}
+.atras img{width:256px}
+.frente{left:832px;top:52px}
+.frente img{width:288px}
+</style>
+</head>
+<body>
+<div class="txt">
+  <div class="marca">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f1f3f5"/><g transform="rotate(45 16 16)"><path d="M16 5.5l4 10.5h-8z" fill="#ff6a3d"/><path d="M12 16h8l-4 10.5z" fill="#15181d"/></g></svg>
+    rumbo
+  </div>
+  <h1>Una sola app para moverse por Buenos Aires</h1>
+  <p>Ya tiene los horarios oficiales de todos los trenes y del subte.</p>
+  <div class="fila">
+    <span class="b">M</span><span class="b">S</span><span class="b">R</span><span class="b">SM</span><span class="b">BN</span><span class="b">BS</span><span class="b u">U</span><span class="b">TC</span>
+  </div>
+  <div class="fila">
+    <span class="c" style="background:#1ab0dc;color:#04222c">A</span><span class="c" style="background:#e0262d">B</span><span class="c" style="background:#1f5fbd">C</span><span class="c" style="background:#14894a">D</span><span class="c" style="background:#6c3fa6">E</span><span class="c" style="background:#f2c200;color:#2b2200">H</span><span class="c" style="background:#f39a1e;color:#2b1a00">P</span>
+  </div>
+</div>
+<div class="tel atras"><img src="inicio.jpg" alt=""></div>
+<div class="tel frente"><img src="viaje.jpg" alt=""></div>
+</body>
+</html>

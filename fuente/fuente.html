@@ -128,6 +128,8 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
 .badge.chico svg{width:15px;height:15px}
 .badge.chico.num{min-width:24px;padding:0 5px}
 .badge.chico.circ{border-radius:50%}
+.badge.c-gris{background:var(--soft);color:var(--ink)}
+.badge.mk svg{width:34px;height:34px}
 .c-tren{background:var(--c-tren)} .c-subte{background:var(--c-subte)} .c-bus{background:var(--c-bus)}
 .c-avion{background:var(--c-avion)} .c-barco{background:var(--c-barco)} .c-tur{background:var(--c-tur)} .c-urq{background:var(--c-urq)}
 
@@ -149,8 +151,6 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
 .lst.compacto > li.ir > a{padding-top:10px;padding-bottom:10px}
 .lst.compacto > li.ir + li.ir::before{left:50px}
 .lst li.ir > a > .est{flex:none}
-.pie-inicio{font-size:13px;color:var(--muted);text-align:center}
-.pie-inicio a{color:var(--ink-2);font-weight:600;text-underline-offset:2px}
 .lst{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:14px;box-shadow:var(--sombra);overflow:hidden}
 .lst > li{display:flex;align-items:center;gap:12px;padding:12px 14px;position:relative;min-width:0}
 .lst > li + li::before{content:"";position:absolute;top:0;right:0;left:60px;border-top:1px solid var(--line)}
@@ -227,12 +227,18 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:24px;min-width:0}
 .sal-datos small{display:block;font-size:13px;color:var(--muted)}
 .sal-datos b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 
-.idea{gap:0}
-.idea .pant{margin-bottom:12px}
-.idea section{padding:16px 0;border-top:1px solid var(--line)}
-.idea h2{font-size:18px;font-weight:600;margin-bottom:6px}
-.idea p,.idea li{color:var(--ink-2);max-width:60ch}
-.idea ul{margin:0;padding-left:18px;display:grid;gap:4px}
+/* Sobre Rumbo */
+.idea-tapa{display:grid;gap:8px}
+.idea-tapa svg{width:44px;height:44px;margin-bottom:4px}
+.idea-lema{font-size:25px;font-weight:600;line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
+.idea-tapa p:not(.idea-lema),.idea-txt{color:var(--ink-2);max-width:60ch}
+.cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--sombra)}
+.cifras div{background:var(--surface);padding:12px 14px;display:grid;gap:2px;align-content:start}
+.cifras b{font-size:27px;font-weight:650;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cifras span{font-size:14px;color:var(--muted);line-height:1.3}
+.lst > li.pronto .badge{opacity:.35;filter:grayscale(1)}
+.caja{background:var(--surface);border-radius:14px;box-shadow:var(--sombra);padding:12px 14px 12px 34px}
+.caja ul{margin:0;padding:0;display:grid;gap:6px;color:var(--ink-2)}
 
 /* contraseña de entrada: solo se ve si la página está cerrada */
 #puerta{display:none}
@@ -311,7 +317,7 @@ html.cerrada #puerta{display:flex;min-height:100vh;min-height:100dvh;align-items
         <ul class="lst compacto" id="inSubte"></ul>
       </div>
 
-      <p class="pie-inicio">Rumbo es una versión de prueba. <a href="#idea">Sobre Rumbo</a></p>
+      <ul class="lst" id="inIdea"></ul>
     </section>
 
     <!-- TREN -->
@@ -361,35 +367,43 @@ html.cerrada #puerta{display:flex;min-height:100vh;min-height:100dvh;align-items
       <a class="link" href="https://buenosaires.gob.ar/subte/horarios-del-servicio" target="_blank" rel="noopener">Ver el horario oficial <span data-ic="flecha"></span></a>
     </section>
 
-    <!-- LA IDEA -->
+    <!-- SOBRE RUMBO: la presentación del proyecto -->
     <section class="screen idea" data-screen="idea" hidden>
       <div class="pant"><a class="atras" href="#inicio" aria-label="Volver" data-ic="atras"></a><h1>Sobre Rumbo</h1></div>
-      <section>
-        <h2>Una sola app para moverse</h2>
-        <p>Tren, subte, colectivo, avión y barco en el mismo lugar. Elegís cómo vas y la app te dice cuándo sale y cómo llegar.</p>
-      </section>
-      <section>
-        <h2>Lo que la hace distinta</h2>
-        <p>Puntos turísticos con el transporte para llegar a cada uno. Sirve a quien viaja todos los días y a quien visita la ciudad.</p>
-      </section>
-      <section>
-        <h2>Cómo se financia</h2>
-        <ul>
-          <li>Gratis para quien la usa.</li>
-          <li>Anuncios de comercios cerca de cada parada o estación.</li>
-          <li>Publicidad dentro de la app, cuando tenga muchos usuarios.</li>
-        </ul>
-      </section>
-      <section>
-        <h2>En qué punto está</h2>
-        <ul>
-          <li>Ya funcionan los trenes, con los horarios oficiales de todas las líneas: Mitre, Sarmiento, Roca, San Martín, Belgrano Norte, Belgrano Sur, Urquiza y Tren de la Costa.</li>
-          <li>El subte muestra el primer y el último tren de cada línea, con el horario oficial de la Ciudad.</li>
-          <li>La hora y el clima de arriba son reales. El clima viene de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</li>
-          <li>Próximamente: colectivos, aviones, barcos y turismo.</li>
-          <li>Falta armar la app para las tiendas.</li>
-        </ul>
-      </section>
+      <div class="idea-tapa">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect class="mk-bg" width="32" height="32" rx="8"/><g transform="rotate(45 16 16)"><path class="mk-a" d="M16 5.5l4 10.5h-8z"/><path class="mk-b" d="M12 16h8l-4 10.5z"/></g></svg>
+        <p class="idea-lema">Una sola app para moverse por Buenos Aires</p>
+        <p>Rumbo junta los horarios de cada transporte y te muestra lo que necesitás en el momento: cuánto falta para el próximo, a qué hora llegás y cuánto dura el viaje.</p>
+      </div>
+      <div class="cifras" id="cifras"></div>
+
+      <div class="sec">
+        <div class="sec-t"><h2>Por qué</h2></div>
+        <p class="idea-txt">Hoy cada transporte publica sus horarios por su lado: un PDF para cada ramal de tren y una imagen para el subte. Hay que buscarlos, abrirlos y hacer la cuenta. Rumbo hace esa cuenta por vos.</p>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t"><h2>Ya funciona</h2><span>Tocá para probar</span></div>
+        <ul class="lst" id="ideaYa"></ul>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t"><h2>Lo que viene</h2></div>
+        <ul class="lst" id="ideaViene"></ul>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t"><h2>Cómo se financia</h2></div>
+        <div class="caja">
+          <ul>
+            <li>Gratis para quien la usa.</li>
+            <li>Anuncios de comercios cerca de cada parada o estación.</li>
+            <li>Publicidad dentro de la app, cuando tenga muchos usuarios.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="pie-nota">Rumbo es una versión de prueba y no es una app oficial. Los horarios salen de Trenes Argentinos, Ferrovías, Metrovías y la Ciudad de Buenos Aires. El clima, de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
     </section>
   </main>
 
@@ -436,6 +450,8 @@ const IC = {
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/* la marca de Rumbo (la aguja de la brújula) */
+const MARCA = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="mk-bg" width="32" height="32" rx="8"/><g transform="rotate(45 16 16)"><path class="mk-a" d="M16 5.5l4 10.5h-8z"/><path class="mk-b" d="M12 16h8l-4 10.5z"/></g></svg>';
 function pintarIconos(raiz){ $$('[data-ic]', raiz).forEach(e => { if (!e.firstChild) e.innerHTML = IC[e.dataset.ic] || ''; }); }
 
 /*LOGICA-INICIO*/
@@ -657,11 +673,32 @@ function pintarInicio(){
   } else {
     $('#inViaje').innerHTML = fila('#tren', '', '<span class="badge c-tren">' + IC.tren + '</span>', 'Elegí tu tren', 'Te decimos cuándo sale el próximo y cuánto tarda el viaje');
   }
+  $('#inIdea').innerHTML = fila('#idea', '', '<span class="badge mk">' + MARCA + '</span>', 'Sobre Rumbo', 'La idea, lo que ya funciona y lo que viene');
   $('#inSubte').innerHTML = SUBTE.map(x => {
     const e = estadoSubte(x, a);
     return '<li class="ir"><a href="#subte">' + dist('subte', x.l, true) + '<span class="tx"><b>' + x.nom + '</b></span><span class="est ' + e[0] + '">' + e[2] + '</span>' + IC.sig + '</a></li>';
   }).join('');
 }
+/* Sobre Rumbo. Las cifras salen de los horarios cargados, así no quedan viejas. */
+function pintarIdea(){
+  const lineas = new Set(RAMALES.map(r => r.linea)).size;
+  const estaciones = new Set(RAMALES.flatMap(r => r.est.map(e => r.linea + '|' + e))).size;
+  $('#cifras').innerHTML = [[lineas, 'líneas de tren'], [RAMALES.length, 'ramales'], [estaciones, 'estaciones de tren'], [SUBTE.length, 'líneas de subte y premetro']]
+    .map(c => '<div><b>' + c[0] + '</b><span>' + c[1] + '</span></div>').join('');
+  $('#ideaYa').innerHTML =
+    fila('#tren', '', '<span class="badge c-tren">' + IC.tren + '</span>', 'Tren', 'Horarios oficiales de las ' + lineas + ' líneas. Próximo tren, hora de llegada y duración del viaje.') +
+    fila('#subte', '', '<span class="badge c-subte">' + IC.subte + '</span>', 'Subte', 'Primer y último tren de cada línea, y si está abierta ahora.') +
+    fila('#inicio', '', '<span class="badge c-gris">' + IC.sol + '</span>', 'Hora y clima', 'De Buenos Aires, al momento.') +
+    fila('#inicio', '', '<span class="badge c-gris">' + IC.lupa + '</span>', 'Buscador', 'Cualquier estación de tren o línea de subte.');
+  const pronto = (c, ic, t, x) => '<li class="pronto"><span class="badge ' + c + '">' + ic + '</span><span class="tx"><b>' + t + '</b><small>' + x + '</small></span></li>';
+  $('#ideaViene').innerHTML =
+    pronto('c-bus', IC.bus, 'Colectivo', 'Dónde viene tu colectivo, en tiempo real.') +
+    pronto('c-avion', IC.avion, 'Avión', 'Vuelos de Aeroparque y Ezeiza, y cómo llegar al aeropuerto.') +
+    pronto('c-barco', IC.barco, 'Barco', 'Cruces y paseos por el río, con sus horarios.') +
+    pronto('c-tur', IC.obelisco, 'Turismo', 'Lugares para conocer, con el transporte para llegar a cada uno.') +
+    pronto('mk', MARCA, 'App para el celular', 'Para bajarla en Android y iPhone.');
+}
+
 /* El viaje elegido en la pantalla de tren: ramal, desde y hasta. Se recuerda en el teléfono. */
 let viaje = {r:'urquiza', d:11, h:0}, hayViaje = false;
 try {
@@ -859,6 +896,7 @@ function ir(){
   if (h === 'tren'){ pintarLineas(partes[1]); timer = setInterval(() => pintarLineas(partes[1]), 30000); }
   if (h === 'viaje'){ armarTren(); timer = setInterval(pintarTren, 15000); }
   if (h === 'subte'){ pintarSubte(); timer = setInterval(pintarSubte, 30000); }
+  if (h === 'idea') pintarIdea();
   window.scrollTo(0, 0);
 }
 

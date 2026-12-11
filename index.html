@@ -74,6 +74,7 @@ document.addEventListener('DOMContentLoaded', function(){
   --ok:#11804f; --warn:#a15c00; --bad:#c4321f;
   --c-tren:#0f7a55; --c-subte:#1d4fd1; --c-bus:#c2410c; --c-avion:#5536c9; --c-barco:#08708f; --c-tur:#c2255c; --c-urq:#007f79;
   --sombra:0 1px 2px rgba(12,14,18,.06),0 0 0 .5px rgba(12,14,18,.06);
+  color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -95,6 +96,7 @@ document.addEventListener('DOMContentLoaded', function(){
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45;letter-spacing:-.006em;
   -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+select option{background-color:var(--surface);color:var(--ink);font-weight:500}
 button{cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
